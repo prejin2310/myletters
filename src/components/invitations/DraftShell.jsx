@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { resolveInvitationDraft } from "@/lib/services/invitationService";
 import { useToast } from "@/components/ui/ToastProvider";
+import InvitationEditor from "@/components/editor/InvitationEditor";
+import { MAX_ACTIVE_DRAFTS } from "@/lib/invitationPolicy";
 
 function getDraftError(error) {
   const code = error?.code || "";
@@ -14,8 +15,11 @@ function getDraftError(error) {
   return "We couldn't prepare your invitation. Please try again.";
 }
 
+function isDraftLimitError(error) {
+  return error?.code === "active-draft-limit-reached";
+}
+
 export default function DraftShell({ templateId, templateName }) {
-  const router = useRouter();
   const toast = useToast();
   const { user, authReady } = useAuth();
   const [state, setState] = useState({ status: "loading", draft: null, error: "" });
@@ -28,6 +32,10 @@ export default function DraftShell({ templateId, templateName }) {
       setState({ status: "ready", draft, error: "" });
     } catch (error) {
       console.error("Invitation draft resolution failed:", error);
+      if (isDraftLimitError(error)) {
+        setState({ status: "limit", draft: null, error: `You already have ${MAX_ACTIVE_DRAFTS} active drafts. Continue editing one of your existing invitations, or delete a draft before starting a new one.` });
+        return;
+      }
       const message = getDraftError(error);
       setState({ status: "error", draft: null, error: message });
       toast.error(message, "Could not prepare invitation");
@@ -44,5 +52,9 @@ export default function DraftShell({ templateId, templateName }) {
     return <main className="grid min-h-svh place-items-center bg-surface-subtle px-6 text-center"><div><p className="text-sm text-muted-foreground" role="alert">{state.error}</p><button type="button" onClick={resolveDraft} className="mt-5 min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-hover">Retry</button></div></main>;
   }
 
-  return <main className="grid min-h-svh place-items-center bg-surface-subtle px-6 text-center"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-rose">{templateName}</p><h1 className="mt-4 font-serif text-5xl leading-none text-foreground">Draft</h1><p className="mt-4 text-sm text-muted-foreground">Draft ready</p><button type="button" onClick={() => router.push(`/customize/${templateId}`)} className="mt-7 min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-hover">Continue editing</button></div></main>;
+  if (state.status === "limit") {
+    return <main className="grid min-h-svh place-items-center bg-surface-subtle px-6 text-center"><div className="max-w-md"><p className="text-sm leading-6 text-foreground" role="alert">{state.error}</p><a href="/my-invitations" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-hover">View my invitations</a></div></main>;
+  }
+
+  return <InvitationEditor draft={state.draft} templateName={templateName} />;
 }

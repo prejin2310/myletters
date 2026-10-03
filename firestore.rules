@@ -24,8 +24,10 @@ service cloud.firestore {
                     && ownsInvitationId(invitationId)
                     && request.resource.data.ownerId == request.auth.uid
                     && request.resource.data.status == "draft";
+      // Keep reads queryable by the customer-management page while preserving
+      // owner isolation for both collection queries and direct document reads.
       allow read: if request.auth != null
-                  && ownsInvitationId(invitationId);
+                  && resource.data.ownerId == request.auth.uid;
       allow update: if request.auth != null
                     && ownsInvitationId(invitationId)
                     && resource.data.ownerId == request.auth.uid

@@ -24,6 +24,22 @@ export const templates = [
     isActive: true,
     releaseOrder: 1,
     popularity: 100
+  },
+  {
+    id: "botanical-watercolor",
+    slug: "botanical-watercolor",
+    name: "Botanical Watercolor",
+    category: "Wedding",
+    style: "Botanical",
+    description: "A romantic watercolor save-the-date framed in soft greenery, warm paper, and an editorial Indian wedding palette.",
+    price: "From Rs. 1,200",
+    thumbnail: "/templates/botanical-watercolor/thumbnail.svg",
+    previewAlt: "Botanical Watercolor wedding invitation preview",
+    features: ["Mobile optimized", "Animated cover", "Venue maps", "Photo gallery"],
+    isNew: true,
+    isActive: true,
+    releaseOrder: 2,
+    popularity: 96
   }
 ];
 

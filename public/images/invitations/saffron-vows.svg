@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="980" viewBox="0 0 760 980" role="img" aria-labelledby="title desc">
+  <title id="title">Saffron Vows invitation preview</title>
+  <desc id="desc">A premium wedding invitation mockup with warm linen, burgundy typography, and gold accents.</desc>
+  <rect width="760" height="980" fill="#F7F0E8"/>
+  <rect x="58" y="58" width="644" height="864" fill="#FFFDFC" stroke="#CDBA7B" stroke-width="2"/>
+  <rect x="88" y="88" width="584" height="804" fill="none" stroke="#E7DED7" stroke-width="2"/>
+  <circle cx="380" cy="236" r="78" fill="#E6C5CA"/>
+  <path d="M302 236c32-65 124-65 156 0-32 65-124 65-156 0Z" fill="#CDBA7B" opacity=".72"/>
+  <text x="380" y="142" fill="#716968" font-family="Georgia, serif" font-size="20" text-anchor="middle" letter-spacing="7">WEDDING</text>
+  <text x="380" y="405" fill="#6C1C37" font-family="Georgia, serif" font-size="88" font-weight="600" text-anchor="middle">Saffron</text>
+  <text x="380" y="489" fill="#211D1D" font-family="Georgia, serif" font-size="88" font-weight="600" text-anchor="middle">Vows</text>
+  <line x1="236" y1="562" x2="524" y2="562" stroke="#CDBA7B" stroke-width="2"/>
+  <text x="380" y="648" fill="#716968" font-family="Arial, sans-serif" font-size="24" text-anchor="middle" letter-spacing="3">ARJUN &amp; ANJALI</text>
+  <text x="380" y="707" fill="#716968" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">14 February 2027</text>
+  <text x="380" y="760" fill="#716968" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">Kochi, Kerala</text>
+</svg>

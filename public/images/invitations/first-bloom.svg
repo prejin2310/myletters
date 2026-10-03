@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="980" viewBox="0 0 760 980" role="img" aria-labelledby="title desc">
+  <title id="title">First Bloom invitation preview</title>
+  <desc id="desc">A soft baby shower invitation mockup with blush florals and editorial typography.</desc>
+  <rect width="760" height="980" fill="#FFFDFC"/>
+  <rect x="50" y="50" width="660" height="880" fill="#F7F0E8" stroke="#E7DED7" stroke-width="2"/>
+  <circle cx="164" cy="178" r="72" fill="#E6C5CA"/>
+  <circle cx="596" cy="802" r="96" fill="#E6C5CA"/>
+  <path d="M130 252c58 22 100 8 125-42-60-19-101-3-125 42Z" fill="#B45A69" opacity=".56"/>
+  <path d="M492 720c66-10 106 14 120 72-67 7-107-18-120-72Z" fill="#CDBA7B" opacity=".68"/>
+  <text x="380" y="160" fill="#716968" font-family="Arial, sans-serif" font-size="18" text-anchor="middle" letter-spacing="7">BABY SHOWER</text>
+  <text x="380" y="403" fill="#6C1C37" font-family="Georgia, serif" font-size="92" font-weight="600" text-anchor="middle">First</text>
+  <text x="380" y="492" fill="#211D1D" font-family="Georgia, serif" font-size="92" font-weight="600" text-anchor="middle">Bloom</text>
+  <line x1="246" y1="568" x2="514" y2="568" stroke="#CDBA7B" stroke-width="2"/>
+  <text x="380" y="655" fill="#716968" font-family="Arial, sans-serif" font-size="24" text-anchor="middle" letter-spacing="3">FOR BABY IYER</text>
+  <text x="380" y="716" fill="#716968" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">Sunday brunch</text>
+  <text x="380" y="770" fill="#716968" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">Chennai</text>
+</svg>

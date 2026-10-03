@@ -1,0 +1,93 @@
+.kerala-invitation {
+  --kh-forest: #173f37;
+  --kh-ivory: #f6f0df;
+  --kh-paper: #f2ead4;
+  --kh-paper-deep: #e9e2c9;
+  --kh-gold: #d9b867;
+  --kh-gold-dark: #b28a3b;
+  --kh-placeholder: #e8e0c8;
+  overflow: hidden;
+  min-height: 100vh;
+  letter-spacing: .01em;
+}
+
+.kerala-invitation h1,
+.kerala-invitation h2,
+.kerala-invitation h3,
+.kerala-invitation p { margin: 0; }
+.kerala-cover { min-height: 100svh; position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; background: radial-gradient(circle at 50% 42%, rgba(255,253,245,.92), transparent 31%), linear-gradient(160deg, var(--kh-paper), var(--kh-paper-deep)); }
+.kerala-cover::before { content: ""; position: absolute; inset: 0; opacity: .32; background-image: radial-gradient(var(--kh-gold-dark) 0.7px, transparent .7px); background-size: 17px 17px; mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent); }
+.kerala-cover-content { width: min(90%, 620px); padding: 5rem 1.5rem 4rem; text-align: center; position: relative; z-index: 2; animation: kerala-cover-in 1.2s cubic-bezier(.22,1,.36,1) both; }
+.kerala-eyebrow, .kerala-kicker, .kerala-hosts, .kerala-date, .kerala-event-date { text-transform: uppercase; letter-spacing: .2em; font-size: .66rem; font-weight: 700; }
+.kerala-eyebrow { color: var(--kerala-accent); }
+.kerala-hosts { color: var(--kerala-muted); margin-top: 1.8rem !important; font-size: .57rem; letter-spacing: .14em; }
+.kerala-lotus { display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid var(--kerala-accent); border-radius: 50%; color: var(--kerala-accent); transform: rotate(45deg); }
+.kerala-lotus span { transform: rotate(-45deg); font-size: 1rem; }
+.kerala-cover-mark { margin: 2rem auto 0; width: 3rem; height: 3rem; }
+.kerala-names { color: var(--kh-forest); font-size: clamp(4.1rem, 17vw, 8rem); font-weight: 500; line-height: .76; letter-spacing: -.075em; }
+.kerala-names span { display: block; }
+.kerala-names i, .kerala-closing i { display: block; color: var(--kerala-accent); font-size: .38em; font-style: normal; line-height: 1.6; letter-spacing: 0; }
+.kerala-date { color: var(--kerala-muted); line-height: 2; margin-top: 2.4rem !important; }
+.kerala-date span { color: var(--kerala-accent); }
+.kerala-scroll-cue { display: inline-flex; flex-direction: column; align-items: center; gap: .65rem; color: var(--kh-forest); text-decoration: none; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; margin-top: 5rem; }
+.kerala-scroll-cue b { color: var(--kerala-accent); font-size: 1.2rem; font-weight: 400; animation: kerala-bob 2.2s ease-in-out infinite; }
+.kerala-arch { position: absolute; z-index: 1; width: min(96vw, 680px); height: 94%; bottom: -18%; border: 1px solid rgba(178,138,59,.55); border-bottom: 0; border-radius: 50% 50% 0 0; box-shadow: 0 0 0 11px rgba(178,138,59,.07), 0 0 0 12px rgba(178,138,59,.55); }
+.kerala-leaf { position: absolute; width: 16rem; height: 28rem; border: 1px solid rgba(23,63,55,.22); border-radius: 100% 0 100% 0; opacity: .6; }
+.kerala-leaf::after { content: ""; position: absolute; height: 125%; width: 1px; background: rgba(23,63,55,.25); left: 50%; top: -8%; transform: rotate(24deg); }
+.kerala-leaf-left { left: -11rem; bottom: -2rem; transform: rotate(-30deg); }
+.kerala-leaf-right { right: -11rem; top: -4rem; transform: rotate(150deg); }
+.kerala-page { width: min(100%, 760px); margin: auto; padding: 0 1.25rem 2rem; }
+.kerala-page section { padding: 6.5rem 0; }
+.kerala-message, .kerala-closing { text-align: center; max-width: 600px; margin: auto; }
+.kerala-kicker { color: var(--kerala-accent); }
+.kerala-message h2, .kerala-couple h2, .kerala-events h2, .kerala-venue h2, .kerala-gallery h2 { font-size: clamp(2.45rem, 10vw, 4.5rem); line-height: .94; font-weight: 500; color: var(--kh-forest); margin-top: 1rem; }
+.kerala-message > p:not(.kerala-kicker):not(.kerala-blessing) { color: var(--kerala-muted); max-width: 30rem; margin: 1.8rem auto 0; font-size: 1rem; line-height: 1.9; }
+.kerala-blessing { margin-top: 1.4rem !important; color: var(--kerala-accent); font-family: Georgia, serif; font-style: italic; }
+.kerala-rule { position: relative; border-top: 1px solid; width: min(100%, 13rem); margin: 2rem auto 0; height: 1rem; }
+.kerala-rule .kerala-lotus { width: 1.5rem; height: 1.5rem; background: var(--kerala-surface); position: absolute; left: calc(50% - .75rem); top: -.78rem; font-size: .5rem; }
+.kerala-section-heading { text-align: center; }
+.kerala-couple-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2.5rem; }
+.kerala-person { text-align: center; }
+.kerala-person-photo, .kerala-person-placeholder { width: 100%; aspect-ratio: .84; object-fit: cover; border-radius: 50% 50% 0 0; border: 7px solid var(--kerala-surface); outline: 1px solid var(--kerala-border); filter: saturate(.7) sepia(.12); }
+.kerala-person-placeholder { display: grid; place-items: center; background: var(--kh-placeholder); }
+.kerala-person h3 { font-size: clamp(1.8rem, 7vw, 2.8rem); font-weight: 500; margin-top: 1.2rem !important; }
+.kerala-person p { margin-top: .5rem !important; color: var(--kerala-muted); font-size: .72rem; line-height: 1.5; }
+.kerala-event-list { margin-top: 2.5rem; border-top: 1px solid var(--kerala-border); }
+.kerala-event { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; border-bottom: 1px solid var(--kerala-border); padding: 1.5rem 0 1.7rem; }
+.kerala-event-number { color: var(--kerala-accent); font-family: Georgia, serif; font-size: 1.2rem; }
+.kerala-event-date { color: var(--kerala-accent); font-size: .58rem; letter-spacing: .11em; }
+.kerala-event h3 { color: var(--kh-forest); font-size: 2rem; font-weight: 500; margin-top: .45rem !important; }
+.kerala-event-venue, .kerala-event-note { color: var(--kerala-muted); font-size: .8rem; }
+.kerala-event-venue { margin-top: .55rem !important; }
+.kerala-event-note { line-height: 1.6; margin-top: .8rem !important; }
+.kerala-venue { display: grid; grid-template-columns: 1.2fr .8fr; background: var(--kh-forest); color: var(--kh-ivory); padding: 0 !important; min-height: 22rem; }
+.kerala-venue-copy { padding: 3rem 2rem; align-self: center; }
+.kerala-venue h2 { color: var(--kh-ivory); font-size: clamp(2.5rem, 8vw, 4rem); }
+.kerala-venue-copy > p:not(.kerala-kicker) { color: #c4d0bd; font-size: .86rem; line-height: 1.7; margin-top: 1.3rem !important; }
+.kerala-button { display: inline-flex; gap: .9rem; align-items: center; color: var(--kh-forest); background: var(--kh-gold); padding: .8rem 1rem; margin-top: 1.7rem; text-decoration: none; text-transform: uppercase; letter-spacing: .12em; font-size: .62rem; font-weight: 700; }
+.kerala-venue-art { position: relative; display: grid; place-items: center; background: repeating-linear-gradient(120deg, rgba(217,184,103,.16) 0 1px, transparent 1px 17px); color: var(--kh-gold); font-family: Georgia, serif; font-size: 2rem; writing-mode: vertical-rl; }
+.kerala-venue-art i { position: absolute; font-size: 7rem; opacity: .3; font-style: normal; }
+.kerala-gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 11rem 11rem; gap: .7rem; margin-top: 2.5rem; }
+.kerala-gallery-image { width: 100%; height: 100%; object-fit: cover; filter: saturate(.75); }
+.kerala-gallery-image-1 { grid-row: span 2; }
+.kerala-gallery-image-2 { object-position: 30% center; }
+.kerala-closing { padding-bottom: 4rem !important; }
+.kerala-closing > .kerala-lotus { margin-bottom: 2rem; }
+.kerala-closing h2 { color: var(--kh-forest); font-size: clamp(2.7rem, 11vw, 5rem); font-weight: 500; margin-top: 1rem !important; }
+.kerala-closing h2 i { display: inline; font-size: .6em; }
+.kerala-closing > p:last-child { color: var(--kerala-muted); line-height: 1.8; font-size: .9rem; margin-top: 1.5rem !important; }
+.kerala-contacts { border-top: 1px solid var(--kerala-border); padding: 2rem 0 1rem !important; text-align: center; }
+.kerala-contacts > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.kerala-contacts a { color: var(--kh-forest); text-decoration: none; border-bottom: 1px solid var(--kerala-border); padding-bottom: .7rem; }
+.kerala-contacts span, .kerala-contacts small { display: block; }
+.kerala-contacts span { font-family: Georgia, serif; font-size: 1.2rem; }
+.kerala-contacts small { color: var(--kerala-muted); font-size: .65rem; margin-top: .25rem; }
+.kerala-reveal { animation: kerala-reveal .9s cubic-bezier(.22,1,.36,1) both; }
+.kerala-reveal-delay-1 { animation-delay: .25s; }.kerala-reveal-delay-2 { animation-delay: .45s; }.kerala-reveal-delay-3 { animation-delay: .7s; }
+.kerala-section-reveal { animation: kerala-section-in .9s ease both; animation-timeline: view(); animation-range: entry 10% cover 28%; }
+@keyframes kerala-cover-in { from { opacity: 0; transform: scale(1.035); } to { opacity: 1; transform: scale(1); } }
+@keyframes kerala-reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kerala-section-in { from { opacity: .15; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kerala-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@media (min-width: 700px) { .kerala-page { padding-left: 2rem; padding-right: 2rem; } .kerala-page section { padding-top: 9rem; padding-bottom: 9rem; } .kerala-couple-grid { gap: 2rem; } .kerala-gallery-grid { grid-template-rows: 16rem 16rem; } .kerala-venue-copy { padding: 4rem; } }
+@media (prefers-reduced-motion: reduce) { .kerala-section-reveal { animation: none; } .kerala-cover-content, .kerala-reveal { animation: none; } .kerala-scroll-cue b { animation: none; } }

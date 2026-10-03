@@ -1,0 +1,8 @@
+import Container from "@/components/ui/Container";
+import { eventCategories } from "@/invitation-templates/catalog";
+
+const categoryMarks = { wedding: "✳", engagement: "✦", birthday: "✺", "baby-shower": "❋", housewarming: "⌂", baptism: "✧" };
+
+export default function InvitationShortcuts() {
+  return <section className="bg-surface-subtle py-20 sm:py-28"><Container><div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><p className="flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[.16em] text-rose"><span className="h-px w-6 bg-rose" /> Start with the occasion</p><h2 className="mt-6 font-serif text-5xl leading-[.95] tracking-[-.05em] text-foreground sm:text-6xl">What are we<br /> celebrating?</h2></div><a className="text-sm font-semibold text-primary hover:underline" href="/invitations">Browse every design ↗</a></div><nav className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Browse invitations by occasion">{eventCategories.filter((category) => category.slug !== "all").map((category) => <a key={category.name} href={category.href} className="group flex min-h-32 flex-col justify-between rounded-2xl border border-border bg-white p-4 transition hover:-translate-y-1 hover:border-primary hover:shadow-lg"><span className="text-3xl text-rose" aria-hidden="true">{categoryMarks[category.slug]}</span><span className="flex items-center justify-between text-sm font-semibold text-foreground">{category.name}<span className="text-primary transition group-hover:translate-x-1">↗</span></span></a>)}</nav></Container></section>;
+}

@@ -1,0 +1,6 @@
+import Button from "@/components/ui/Button";
+import Container from "@/components/ui/Container";
+
+export default function CustomDesign() {
+  return <section className="bg-[#f6f1e9] py-20 sm:py-28"><Container><div className="grid items-center gap-10 lg:grid-cols-[100px_1fr_220px]"><div className="text-6xl text-rose" aria-hidden="true">✳</div><div><p className="flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[.16em] text-rose"><span className="h-px w-6 bg-rose" /> Made just for you</p><h2 className="mt-6 font-serif text-5xl leading-[.95] tracking-[-.05em] text-foreground sm:text-6xl">Dream it.<br /><em className="text-[#a85445]">We’ll design it.</em></h2><p className="mt-6 max-w-lg text-sm leading-7 text-[#75665d]">Have a different kind of celebration in mind? Tell us what you’re imagining and we’ll make an invitation that feels unmistakably yours.</p><Button href="/custom-design" className="mt-7">Let’s make something special ↗</Button></div><div className="border-l border-[#d8c9ba] pl-5 text-xs leading-6 text-[#907f73]"><span className="block font-bold text-[#8d5847]">01 — 01</span>A one-of-a-kind design, made around your story.</div></div></Container></section>;
+}

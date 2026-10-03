@@ -1,0 +1,6 @@
+import Container from "@/components/ui/Container";
+import { howItWorksSteps } from "@/data/home";
+
+export default function HowItWorks() {
+  return <section id="how-it-works" className="bg-primary py-20 text-primary-foreground sm:py-28"><Container><div className="grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-24"><div><p className="flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[.16em] text-blush"><span className="h-px w-6 bg-blush" /> The easy part</p><h2 className="mt-6 font-serif text-5xl leading-[.95] tracking-[-.05em] sm:text-6xl">From “what if”<br />to <em className="text-blush">“it’s happening.”</em></h2><p className="mt-6 max-w-sm text-sm leading-7 text-primary-foreground/70">Your celebration deserves your attention. Making the invitation should feel like a joy, too.</p></div><div className="divide-y divide-white/15">{howItWorksSteps.map((step, index) => <article key={step.label} className="grid grid-cols-[2rem_1fr_auto] gap-4 py-5 first:pt-0"><span className="text-xs font-bold text-blush">0{index + 1}</span><div><h3 className="text-lg font-semibold">{step.label}</h3><p className="mt-2 text-sm leading-6 text-primary-foreground/65">{step.copy}</p></div><span className="text-xl text-blush" aria-hidden="true">↗</span></article>)}</div></div></Container></section>;
+}

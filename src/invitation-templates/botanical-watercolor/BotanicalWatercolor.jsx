@@ -31,7 +31,7 @@ export default function BotanicalWatercolor({ invitation, mode = "guest", onChan
   };
   const dateParts = String(date.day || "").match(/(?:^|,\s*)(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
   const imageStyle = (item) => item?.position ? { objectPosition: `${50 + Number(item.position.x || 0)}% ${50 + Number(item.position.y || 0)}%`, transform: `scale(${Number(item.position.zoom || 1)})` } : undefined;
-  const edit = (path, target, value, props = {}) => <EditableText {...props} value={value} mode={mode} previewTarget={target} onChange={(next) => onChange?.(path, next)} onFocus={() => onFocus?.(target)} />;
+  const edit = (path, target, value, props = {}) => <EditableText {...props} value={value} theme={theme} mode={mode} previewTarget={target} onChange={(next) => onChange ? onChange(path, next) : globalThis.__myLetterEditorChange?.(path, next)} onThemeChange={(pathName, next, targetName) => onChange ? onChange(pathName, next, targetName) : globalThis.__myLetterEditorChange?.(pathName, next, targetName)} onFocus={() => onFocus?.(target)} />;
 
   return <main className={styles.invitation} style={style}>
     <section className={styles.cover} data-preview-target="cover" aria-labelledby="botanical-title">

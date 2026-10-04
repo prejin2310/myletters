@@ -1,0 +1,4 @@
+"use client";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+export default function AdminUserDetailPage() { const { uid } = useParams(); return <section className="mx-auto max-w-3xl"><Link href="/admin/users" className="text-sm font-semibold text-primary">← Users</Link><h1 className="mt-6 font-display text-5xl font-semibold">User detail</h1><div className="mt-8 rounded-xl border border-border bg-white p-6"><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">User ID</p><p className="mt-2 break-all font-mono text-sm">{uid}</p><p className="mt-6 text-sm leading-6 text-muted-foreground">Operational invitation and purchase details can be added here as those canonical collections are introduced. Authentication secrets and passwords are never exposed.</p></div></section>; }

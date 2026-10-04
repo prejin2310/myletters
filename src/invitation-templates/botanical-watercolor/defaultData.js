@@ -29,9 +29,9 @@ const defaultData = {
     }
   ],
   gallery: [
-    { src: "/images/invitations/first-bloom.svg", alt: "Watercolor floral wedding artwork" },
-    { src: "/images/invitations/saffron-vows.svg", alt: "Warm botanical wedding artwork" },
-    { src: "/images/invitations/moonlit-promise.svg", alt: "Romantic evening wedding artwork" }
+    { src: "/images/invitations/img3.webp", alt: "Watercolor floral wedding artwork" },
+    { src: "/images/invitations/img2.webp", alt: "Warm botanical wedding artwork" },
+    { src: "/images/invitations/img1.webp", alt: "Romantic evening wedding artwork" }
   ],
   closingMessage: "We can't wait to celebrate with you.",
   theme: {

@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import TemplateCard from "@/components/shared/TemplateCard";
 import Button from "@/components/ui/Button";
+import { Baby, CakeSlice, ChevronDown, Cross, Grid2X2, Heart, House, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 
 const pageSize = 8;
+const categoryIcons = { all: Grid2X2, wedding: Heart, engagement: Sparkles, birthday: CakeSlice, "baby-shower": Baby, housewarming: House, baptism: Cross };
 
 function eventSlug(eventType) {
   return eventType.toLowerCase().replace(/\s+/g, "-");
@@ -15,8 +17,9 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
   const [category, setCategory] = useState("all");
   const [style, setStyle] = useState("all");
   const [sort, setSort] = useState("newest");
-  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
 
   const filteredTemplates = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -28,13 +31,13 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
       .sort((first, second) => sort === "popular" ? second.popularity - first.popularity : second.releaseOrder - first.releaseOrder);
   }, [category, query, sort, style, templates]);
 
-  const visibleTemplates = filteredTemplates.slice(0, visibleCount);
-  const hasMore = visibleCount < filteredTemplates.length;
+  const pageCount = Math.max(1, Math.ceil(filteredTemplates.length / pageSize));
+  const visibleTemplates = filteredTemplates.slice((page - 1) * pageSize, page * pageSize);
   const filterLabel = style === "all" ? "Filters" : `Filters: ${style}`;
 
   function updateFilter(update) {
     update();
-    setVisibleCount(pageSize);
+    setPage(1);
   }
 
   function clearFilters() {
@@ -42,31 +45,33 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
     setCategory("all");
     setStyle("all");
     setSort("newest");
-    setVisibleCount(pageSize);
+    setPage(1);
     setFiltersOpen(false);
   }
 
   function clearStyle() {
     setStyle("all");
-    setVisibleCount(pageSize);
+    setPage(1);
   }
 
   return (
     <>
-      <label className="block">
+      <label className="marketplace-search">
         <span className="sr-only">Search templates</span>
+        <Search size={18} aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(event) => updateFilter(() => setQuery(event.target.value))}
           placeholder="Search templates"
-          className="min-h-12 w-full rounded-lg border border-input bg-warm-white px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-primary"
+          className="min-h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
       </label>
 
-      <nav aria-label="Browse invitations by occasion" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <nav aria-label="Browse invitations by occasion" className="marketplace-categories">
         {categories.map((item) => {
           const active = category === item.slug;
+          const Icon = categoryIcons[item.slug] || Sparkles;
 
           return (
             <button
@@ -74,26 +79,22 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
               type="button"
               aria-pressed={active}
               onClick={() => updateFilter(() => setCategory(item.slug))}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-warm-white text-foreground hover:border-primary focus-visible:border-primary"}`}
+              className={`marketplace-category ${active ? "is-active" : ""}`}
             >
-              <span className={`h-2 w-2 rounded-full ${active ? "bg-primary-foreground" : item.swatch}`} />
+              <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
               {item.name}
             </button>
           );
         })}
       </nav>
 
-      <div className="relative mt-5 flex min-h-11 items-center justify-between gap-3 border-y border-border/75 py-2 sm:mt-6">
-        <p className="text-sm text-muted-foreground">{filteredTemplates.length} {filteredTemplates.length === 1 ? "invitation" : "invitations"}</p>
-        <div className="flex items-center gap-2">
-          <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)} className="min-h-10 rounded-md px-3 text-sm font-semibold text-foreground transition-colors hover:bg-blush-soft focus-visible:bg-blush-soft">
-            {filterLabel}
+      <div className="marketplace-toolbar">
+        <p>{filteredTemplates.length} {filteredTemplates.length === 1 ? "invitation" : "invitations"}</p>
+        <div>
+          <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)} className="marketplace-filter-button">
+            <SlidersHorizontal size={16} aria-hidden="true" /> {filterLabel}
           </button>
-          <label className="sr-only" htmlFor="invitation-sort">Sort templates</label>
-          <select id="invitation-sort" value={sort} onChange={(event) => updateFilter(() => setSort(event.target.value))} className="min-h-10 rounded-md bg-transparent px-2 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-blush-soft focus:bg-blush-soft">
-            <option value="newest">Newest</option>
-            <option value="popular">Popular</option>
-          </select>
+          <div className="marketplace-sort-wrap"><button type="button" onClick={() => setSortOpen((open) => !open)} className="marketplace-sort" aria-expanded={sortOpen}>{sort === "newest" ? "Newest" : "Popular"}<ChevronDown size={15} aria-hidden="true" /></button>{sortOpen ? <div className="marketplace-sort-menu"><button type="button" onClick={() => { updateFilter(() => setSort("newest")); setSortOpen(false); }} className={sort === "newest" ? "is-active" : ""}>Newest</button><button type="button" onClick={() => { updateFilter(() => setSort("popular")); setSortOpen(false); }} className={sort === "popular" ? "is-active" : ""}>Popular</button></div> : null}</div>
         </div>
 
         {filtersOpen ? (
@@ -116,10 +117,10 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
 
       {visibleTemplates.length ? (
         <>
-          <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-8 min-[360px]:grid-cols-2 sm:mt-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+          <div className="marketplace-grid">
             {visibleTemplates.map((template) => <TemplateCard key={template.id} template={template} />)}
           </div>
-          {hasMore ? <div className="mt-10 text-center sm:mt-14"><Button type="button" variant="outline" onClick={() => setVisibleCount((count) => count + pageSize)}>Load more</Button></div> : null}
+          <nav className="marketplace-pagination" aria-label="Invitation pagination"><button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((item) => <button key={item} type="button" onClick={() => setPage(item)} aria-current={page === item ? "page" : undefined} className={page === item ? "is-active" : ""}>{item}</button>)}<button type="button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount}>Next</button></nav>
         </>
       ) : (
         <div className="mt-8 border-y border-border py-16 text-center sm:py-20">
@@ -131,4 +132,3 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
     </>
   );
 }
-

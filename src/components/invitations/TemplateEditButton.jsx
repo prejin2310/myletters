@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import AuthModal from "@/components/auth/AuthModal";
 import { useAuth } from "@/components/auth/AuthProvider";
 
-export default function TemplateEditButton({ template }) {
+export default function TemplateEditButton({ template, label = "Edit this template", className = "flex-1" }) {
   const router = useRouter();
   const { user, profileComplete } = useAuth();
   const [open, setOpen] = useState(false);
@@ -28,7 +28,7 @@ export default function TemplateEditButton({ template }) {
 
   return (
     <>
-      <Button type="button" onClick={handleEdit} className="flex-1">Edit this template</Button>
+      <Button type="button" onClick={handleEdit} className={className}>{label}</Button>
       <AuthModal open={open} onClose={close} onComplete={handleComplete} />
     </>
   );

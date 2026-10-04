@@ -10,6 +10,22 @@ export const eventCategories = [
 
 export const templates = [
   {
+    id: "botanical-monogram",
+    slug: "botanical-monogram",
+    name: "Botanical Monogram",
+    category: "Wedding",
+    style: "Botanical",
+    description: "A timeless botanical wedding invitation with elegant monograms, fine-art photography and soft eucalyptus details.",
+    price: "From Rs. 1,200",
+    thumbnail: "/templates/botanical-monogram/thumbnail.svg",
+    previewAlt: "Botanical Monogram cinematic wedding invitation preview",
+    features: ["Mobile optimized", "Cinematic scenes", "Venue maps", "Photo gallery"],
+    isNew: true,
+    isActive: true,
+    releaseOrder: 5,
+    popularity: 97
+  },
+  {
     id: "heritage-doorway",
     slug: "heritage-doorway",
     name: "Heritage Doorway",
@@ -53,7 +69,7 @@ export const templates = [
     previewAlt: "Kerala Heritage wedding invitation preview",
     features: ["Mobile optimized", "Event schedule", "Venue maps", "Photo gallery"],
     isNew: true,
-    isActive: true,
+    isActive: false,
     releaseOrder: 1,
     popularity: 100
   },
@@ -69,7 +85,7 @@ export const templates = [
     previewAlt: "Botanical Watercolor wedding invitation preview",
     features: ["Mobile optimized", "Animated cover", "Venue maps", "Photo gallery"],
     isNew: true,
-    isActive: true,
+    isActive: false,
     releaseOrder: 2,
     popularity: 96
   }

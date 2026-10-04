@@ -10,12 +10,24 @@ import lotusSacredEditorConfig from "./lotus-sacred/editorConfig";
 import HeritageDoorway from "./heritage-doorway/HeritageDoorway";
 import heritageDoorwayDefaultData from "./heritage-doorway/defaultData";
 import heritageDoorwayEditorConfig from "./heritage-doorway/editorConfig";
+import BotanicalMonogram from "./botanical-monogram/BotanicalMonogram";
+import botanicalMonogramDefaultData from "./botanical-monogram/defaultData";
+import botanicalMonogramEditorConfig from "./botanical-monogram/editorConfig";
 
 export const invitationTemplateRegistry = {
+  "botanical-monogram": {
+    component: BotanicalMonogram,
+    defaultData: botanicalMonogramDefaultData,
+    editorConfig: botanicalMonogramEditorConfig,
+    allowedFonts: { english: ["cormorant", "playfair", "lora"], malayalam: ["noto-serif-malayalam", "manjari"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
+    draftExpiryDays: 10,
+    getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
+  },
   "kerala-heritage": {
     component: KeralaHeritage,
     defaultData: keralaHeritageDefaultData,
     editorConfig: keralaHeritageEditorConfig,
+    allowedFonts: { english: ["cormorant", "lora", "manrope"], malayalam: ["noto-serif-malayalam", "manjari"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
     draftExpiryDays: 10,
     getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
   },
@@ -23,6 +35,7 @@ export const invitationTemplateRegistry = {
     component: BotanicalWatercolor,
     defaultData: botanicalWatercolorDefaultData,
     editorConfig: botanicalWatercolorEditorConfig,
+    allowedFonts: { english: ["cormorant", "playfair", "lora"], malayalam: ["noto-serif-malayalam", "noto-sans-malayalam"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
     draftExpiryDays: 10,
     getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
   },
@@ -30,6 +43,7 @@ export const invitationTemplateRegistry = {
     component: LotusSacred,
     defaultData: lotusSacredDefaultData,
     editorConfig: lotusSacredEditorConfig,
+    allowedFonts: { english: ["dm-serif", "cormorant", "manrope"], malayalam: ["noto-serif-malayalam", "gayathri"], tamil: ["noto-serif-tamil", "hind-madurai"] },
     draftExpiryDays: 10,
     getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
   },
@@ -37,9 +51,10 @@ export const invitationTemplateRegistry = {
     component: HeritageDoorway,
     defaultData: heritageDoorwayDefaultData,
     editorConfig: heritageDoorwayEditorConfig,
+    allowedFonts: { english: ["playfair", "cormorant", "lora"], malayalam: ["manjari", "noto-serif-malayalam"], tamil: ["noto-serif-tamil", "mukta-malar"] },
     draftExpiryDays: 10,
     getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
-  }
+  },
 };
 
 export function getInvitationTemplate(templateId) {

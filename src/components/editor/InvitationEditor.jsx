@@ -1,106 +1,37 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { ArrowLeft, Eye, MoreHorizontal, Save, Send, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { getInvitationTemplate } from "@/invitation-templates/registry";
 import { cloneNestedValue, updateNestedValue } from "@/lib/updateNestedValue";
 import PreviewPane from "./PreviewPane";
-import EditorInspector from "./EditorInspector";
-import MobileSectionSheet from "./MobileSectionSheet";
+import EditorPanel from "./EditorPanel";
 import { saveInvitationDraft } from "@/lib/services/invitationService";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { getInvitationMediaUrl } from "@/lib/services/mediaService";
 
+const EMPTY_EXTRAS = { blessing: { enabled: false, type: "none", text: "", asset: null }, music: { enabled: false, source: "library", trackId: "", customerAsset: null }, map: { enabled: false, displayMode: "button", url: "" }, calendar: { enabled: false }, gallery: { enabled: false, photos: [] }, video: { enabled: false, provider: "youtube", videoId: "", url: "" } };
+function initialState(draft) { const content = cloneNestedValue(draft.content || {}); content.extras = { ...EMPTY_EXTRAS, ...(content.extras || {}) }; return { content, theme: { ...(content.theme || {}), ...(draft.theme || {}) } }; }
+
 export default function InvitationEditor({ draft, templateName }) {
-  const { user } = useAuth();
-  const toast = useToast();
-  const template = getInvitationTemplate(draft.templateId);
-  const config = template?.editorConfig || [];
-  const [content, setContent] = useState(() => cloneNestedValue(draft.content || {}));
-  const [theme, setTheme] = useState(() => ({ ...(draft.content?.theme || {}), ...(draft.theme || {}) }));
-  const [isDirty, setIsDirty] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [preview, setPreview] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeTarget, setActiveTarget] = useState(null);
-  const [navigation, setNavigation] = useState(0);
-  const [mediaUrls, setMediaUrls] = useState({});
-  const [selectedSectionId, setSelectedSectionId] = useState(null);
-  const onMediaReady = useCallback((path, url) => setMediaUrls((current) => ({ ...current, [path]: url })), []);
+  const { user } = useAuth(); const toast = useToast(); const router = useRouter(); const template = getInvitationTemplate(draft.templateId); const config = template?.editorConfig || [];
+  const initial = useMemo(() => initialState(draft), [draft]); const [current, setCurrent] = useState(initial); const [persisted, setPersisted] = useState(initial); const [activePanel, setActivePanel] = useState(null); const [preview, setPreview] = useState(false); const [moreOpen, setMoreOpen] = useState(false); const [dialog, setDialog] = useState(null); const [saving, setSaving] = useState(false); const [mediaUrls, setMediaUrls] = useState({}); const dirty = JSON.stringify(current) !== JSON.stringify(persisted);
+  const onMediaReady = useCallback((path, url) => setMediaUrls((value) => ({ ...value, [path]: url })), []);
+  useEffect(() => { const paths = []; const collect = (value) => { if (!value || typeof value !== "object") return; if (value.path && value.mimeType === "image/webp") paths.push(value.path); Object.values(value).forEach(collect); }; collect(current.content); paths.forEach(async (path) => { try { onMediaReady(path, await getInvitationMediaUrl({ user, invitationId: draft.id, path })); } catch { /* unavailable media */ } }); }, [current.content, draft.id, onMediaReady, user]);
+  useEffect(() => { const leave = (event) => { if (dirty) { event.preventDefault(); event.returnValue = ""; } }; globalThis.window?.addEventListener("beforeunload", leave); return () => globalThis.window?.removeEventListener("beforeunload", leave); }, [dirty]);
+  const updateField = (path, value, target = "content") => setCurrent((state) => ({ ...state, [target]: updateNestedValue(state[target], path, value) }));
+  const previewInvitation = useMemo(() => { const addUrls = (value) => { if (Array.isArray(value)) return value.map(addUrls); if (!value || typeof value !== "object") return value; const next = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, addUrls(item)])); if (next.path && mediaUrls[next.path]) next.src = mediaUrls[next.path]; return next; }; return { ...draft, ...addUrls(current.content), theme: current.theme }; }, [current, draft, mediaUrls]);
+  const saveDraft = async () => { if (!user || saving || !dirty) return true; setSaving(true); try { await saveInvitationDraft({ user, invitationId: draft.id, content: current.content, theme: current.theme }); setPersisted(current); toast.success("Your changes are saved.", "Draft saved"); return true; } catch (error) { toast.error(error.message || "We couldn't save your changes. Please try again.", "Draft not saved"); return false; } finally { setSaving(false); } };
+  const leave = () => { setDialog(null); router.push("/invitations"); }; const requestLeave = () => dirty ? setDialog("leave") : leave(); const publish = async () => { if (dirty) setDialog("publish"); else router.push(`/publish/${draft.id}`); }; const confirmPublish = async () => { if (await saveDraft()) { setDialog(null); router.push(`/publish/${draft.id}`); } }; const reset = () => { setCurrent(persisted); setMoreOpen(false); toast.success("Unsaved changes were reset.", "Draft restored"); };
+  const panelProps = { activePanel: activePanel || "content", setActivePanel, config, current, onChange: updateField, user, invitationId: draft.id, mediaUrls, onMediaReady };
 
-  useEffect(() => {
-    const paths = [];
-    const collect = (value) => {
-      if (!value || typeof value !== "object") return;
-      if (value.path && value.mimeType === "image/webp") paths.push(value.path);
-      Object.values(value).forEach(collect);
-    };
-    collect(content);
-    paths.forEach(async (path) => {
-      try { onMediaReady(path, await getInvitationMediaUrl({ user, invitationId: draft.id, path })); }
-      catch (error) { console.error("Invitation media preview load failed:", error); }
-    });
-  }, [draft.id, user]);
-
-  useEffect(() => {
-    const leave = (event) => { if (isDirty) { event.preventDefault(); event.returnValue = ""; } };
-    globalThis.window?.addEventListener("beforeunload", leave);
-    return () => globalThis.window?.removeEventListener("beforeunload", leave);
-  }, [isDirty]);
-
-  const saveDraft = async () => {
-    if (!user || isSaving || !isDirty) return false;
-    setIsSaving(true);
-    try {
-      await saveInvitationDraft({ user, invitationId: draft.id, content, theme });
-      setIsDirty(false);
-      toast.success("Your changes are saved.", "Draft saved");
-      return true;
-    } catch (error) {
-      console.error("Invitation draft save failed:", error);
-      toast.error("We couldn't save your changes. Please try again.", "Draft not saved");
-      return false;
-    } finally { setIsSaving(false); }
-  };
-
-  const updateField = (path, value, target = "content") => {
-    if (target === "theme") setTheme((current) => updateNestedValue(current, path, Number(value)));
-    else setContent((current) => updateNestedValue(current, path, value));
-    setIsDirty(true);
-  };
-  const focusTarget = (target) => {
-    if (!target || preview) return;
-    const section = config.find((item) => item.previewTarget === target || item.fields.some((field) => field.previewTarget === target));
-    if (section) setSelectedSectionId(section.id);
-    setActiveTarget(section?.previewTarget || target);
-    setNavigation((current) => current + 1);
-  };
-  const selectedSection = config.find((section) => section.id === selectedSectionId);
-  const previewInvitation = useMemo(() => {
-    const addUrls = (value) => {
-      if (Array.isArray(value)) return value.map(addUrls);
-      if (!value || typeof value !== "object") return value;
-      const next = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, addUrls(item)]));
-      if (next.path && mediaUrls[next.path]) next.src = mediaUrls[next.path];
-      return next;
-    };
-    return { ...draft, ...addUrls(content), theme };
-  }, [content, draft, mediaUrls, theme]);
-  const requestBack = (event) => { if (isDirty) { event.preventDefault(); toast.error("Save your changes before leaving the editor.", "Unsaved changes"); } };
-
-  return <main className="editor-shell min-h-svh bg-[#f4efed]">
-    <header className="editor-toolbar sticky top-0 z-40 flex min-h-14 items-center justify-between gap-2 border-b border-[#e6dcda] bg-[#fffdfc]/95 px-3 backdrop-blur sm:px-6">
-      <Link href="/invitations" onClick={requestBack} className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-semibold text-primary">← <span className="ml-1 hidden sm:inline">Back</span></Link>
-      <div className="min-w-0 text-center"><p className="truncate text-sm font-semibold text-foreground">{templateName}</p><p className={`text-[11px] ${isDirty ? "text-rose" : "text-muted-foreground"}`} role="status">{isSaving ? "Saving..." : isDirty ? "Unsaved changes" : "Saved"}</p></div>
-      <div className="flex items-center gap-1.5">
-        <button type="button" onClick={() => setPreview((value) => !value)} className={`min-h-10 rounded-lg px-2.5 text-xs font-bold ${preview ? "bg-primary text-white" : "text-primary hover:bg-blush-soft"}`} aria-pressed={preview}>⌁ <span className="hidden sm:inline">{preview ? "Edit" : "Preview"}</span></button>
-        <button type="button" onClick={() => setMenuOpen((value) => !value)} className="min-h-10 rounded-lg px-2.5 text-xs font-bold text-primary hover:bg-blush-soft">More</button>
-        <button type="button" onClick={saveDraft} disabled={!isDirty || isSaving} className="min-h-10 rounded-lg bg-primary px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-45">{isSaving ? "Saving..." : "Save"}</button>
-      </div>
-      {menuOpen ? <div className="absolute right-3 top-14 z-50 w-56 rounded-xl border border-border bg-white p-2 shadow-xl"><p className="px-3 py-2 text-[10px] font-bold uppercase tracking-[.16em] text-muted-foreground">Sections</p>{config.find((section) => section.id === "sections")?.fields.map((field) => <label key={field.path} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-subtle"><span>{field.description || field.label}</span><input type="checkbox" checked={Boolean(field.path.split(".").reduce((value, key) => value?.[key], content))} onChange={(event) => updateField(field.path, event.target.checked)} className="h-4 w-4 accent-primary" /></label>)}</div> : null}
-    </header>
-    <div className="editor-workspace lg:flex" data-preview-scroll><div className="mx-auto w-full max-w-[430px] lg:mx-auto"><p className="px-5 pb-3 pt-5 text-center text-xs text-muted-foreground">{preview ? "Guest preview" : "Tap a section to edit"}</p><PreviewPane templateId={draft.templateId} invitation={previewInvitation} mode={preview ? "guest" : "editor"} viewport="mobile" activeTarget={activeTarget} navigation={navigation} onSelectRegion={focusTarget} onChange={updateField} onFocus={focusTarget} user={user} invitationId={draft.id} /></div>{!preview && selectedSection ? <div className="hidden lg:block"><EditorInspector section={selectedSection} content={content} theme={theme} onChange={updateField} onFocus={focusTarget} user={user} invitationId={draft.id} onMediaReady={onMediaReady} mediaUrls={mediaUrls} onClose={() => setSelectedSectionId(null)} /></div> : null}</div>
-    {!preview ? <MobileSectionSheet section={selectedSection} content={content} theme={theme} onChange={updateField} onFocus={focusTarget} user={user} invitationId={draft.id} onMediaReady={onMediaReady} mediaUrls={mediaUrls} onClose={() => setSelectedSectionId(null)} /> : null}
+  return <main className="min-h-svh bg-white text-[#211D1D]">
+    <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between gap-1 border-b border-[#EDE7E9] bg-white/95 px-2 backdrop-blur sm:gap-3 sm:px-6"><button type="button" onClick={requestLeave} className="inline-flex min-h-11 min-w-10 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-[#6C1C37] sm:px-2" aria-label="Back to invitations"><ArrowLeft size={19} /><span className="hidden sm:inline">Edit Invitation</span></button><div className="min-w-0 flex-1 text-center sm:flex-none"><p className="truncate text-sm font-semibold">{templateName || "Edit Invitation"}</p><p className="hidden text-[11px] text-[#71696B] sm:block" role="status">{saving ? "Saving…" : dirty ? "Unsaved changes" : "Draft saved"}</p></div><div className="relative flex shrink-0 items-center gap-0.5 sm:gap-1"><button type="button" onClick={() => setPreview((value) => !value)} className={`inline-flex min-h-11 min-w-9 items-center justify-center gap-2 rounded-lg px-1.5 text-xs font-bold sm:min-w-0 sm:px-2.5 ${preview ? "bg-[#6C1C37] text-white" : "text-[#6C1C37] hover:bg-[#F8EEF0]"}`} aria-pressed={preview}><Eye size={17} /><span className="hidden sm:inline">{preview ? "Edit" : "Preview"}</span></button><button type="button" onClick={saveDraft} disabled={!dirty || saving} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#6C1C37] px-1.5 text-xs font-bold text-[#6C1C37] disabled:opacity-45 sm:px-3" aria-label="Save as draft"><Save size={15} /><span className="hidden sm:inline">{saving ? "Saving…" : "Save Draft"}</span></button><button type="button" onClick={publish} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#6C1C37] px-1.5 text-xs font-bold text-white hover:bg-[#57152C] sm:px-3"><Send size={15} /><span className="hidden sm:inline">Publish</span></button><button type="button" onClick={() => setMoreOpen((value) => !value)} className="inline-flex min-h-11 min-w-9 items-center justify-center rounded-lg text-[#6C1C37] hover:bg-[#F8EEF0] sm:min-w-11" aria-label="More actions"><MoreHorizontal size={19} /></button>{moreOpen ? <div className="absolute right-0 top-13 z-50 w-52 rounded-xl border border-[#EDE7E9] bg-white p-2 shadow-xl"><button type="button" onClick={reset} disabled={!dirty} className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-[#F8EEF0] disabled:opacity-40">Reset unsaved changes</button></div> : null}</div></header>
+    <div className="mx-auto flex max-w-[1440px] lg:min-h-[calc(100svh-4rem)]"><section className="flex min-w-0 flex-1 flex-col items-center bg-[#F7F5F5] px-3 pb-44 pt-4 sm:px-6 lg:pb-8" data-preview-scroll><div className="mb-3 flex w-full max-w-[430px] items-center justify-between text-xs text-[#71696B]"><span>{preview ? "Guest preview" : "Live invitation"}</span>{preview ? <button type="button" onClick={() => setPreview(false)} className="font-bold text-[#6C1C37]">Exit Preview</button> : null}</div><PreviewPane templateId={draft.templateId} invitation={previewInvitation} mode={preview ? "guest" : "editor"} viewport="mobile" user={user} invitationId={draft.id} /></section>{!preview ? <aside className="hidden w-[380px] shrink-0 overflow-y-auto border-l border-[#EDE7E9] bg-white lg:block" aria-label="Invitation editor controls"><div className="border-b border-[#EDE7E9] px-6 pb-5 pt-6"><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#B45A69]">Edit invitation</p><h1 className="mt-1 text-2xl font-semibold">Make it yours</h1><p className="mt-2 text-sm leading-6 text-[#71696B]">Update the details and approved options. The template keeps the layout beautifully balanced.</p></div><EditorPanel {...panelProps} /></aside> : null}</div>
+    {!preview ? <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#EDE7E9] bg-white/95 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden"><div className="mx-auto grid max-w-xl grid-cols-3 gap-1">{["content", "style", "extras"].map((panel) => <button key={panel} type="button" onClick={() => setActivePanel(panel)} className={`min-h-11 rounded-lg text-sm font-bold capitalize ${activePanel === panel ? "bg-[#F8EEF0] text-[#6C1C37]" : "text-[#71696B]"}`}>{panel}</button>)}</div></div> : null}
+    {activePanel && !preview ? <div className="fixed inset-0 z-50 bg-[#461126]/25 lg:hidden" onClick={() => setActivePanel(null)}><section className="absolute inset-x-0 bottom-0 max-h-[84dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-[#EDE7E9] bg-white pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EDE7E9] bg-white px-5 py-4"><div><p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#B45A69]">Edit invitation</p><h2 className="mt-1 text-lg font-semibold capitalize">{activePanel}</h2></div><button type="button" onClick={() => setActivePanel(null)} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-[#6C1C37]" aria-label="Close editor"><X size={19} /></button></div><EditorPanel {...panelProps} mobile /></section></div> : null}
+    {dialog ? <div className="fixed inset-0 z-[60] grid place-items-center bg-[#461126]/35 px-5"><section role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"><h2 className="text-2xl font-semibold">Unsaved changes</h2><p className="mt-3 text-sm leading-6 text-[#71696B]">{dialog === "publish" ? "Your latest changes need to be saved before publishing." : "You have changes that haven’t been saved as a draft."}</p><div className="mt-6 grid gap-2"><button type="button" onClick={() => setDialog(null)} className="min-h-11 rounded-lg px-4 py-3 text-sm font-bold text-[#71696B]">Keep editing</button><button type="button" onClick={dialog === "publish" ? confirmPublish : async () => { if (await saveDraft()) leave(); }} disabled={saving} className="min-h-11 rounded-lg bg-[#6C1C37] px-4 py-3 text-sm font-bold text-white">{dialog === "publish" ? "Save Draft & Continue" : "Save Draft & Leave"}</button>{dialog === "leave" ? <button type="button" onClick={leave} className="min-h-11 rounded-lg border border-[#EDE7E9] px-4 py-3 text-sm font-bold text-[#6C1C37]">Leave Without Saving</button> : null}</div></section></div> : null}
   </main>;
 }

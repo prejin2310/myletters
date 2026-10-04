@@ -20,11 +20,11 @@ const defaultData = {
     address: "12 Lakeview Road, Alappuzha, Kerala 688001",
     mapUrl: "https://maps.google.com/?q=Alappuzha+Kerala"
   },
-  couplePhoto: { src: "/images/invitations/first-bloom.svg", alt: "A couple surrounded by warm floral light" },
+  couplePhoto: { src: "/images/invitations/img3.webp", alt: "A couple surrounded by warm floral light" },
   gallery: [
-    { src: "/images/invitations/first-bloom.svg", alt: "A quiet beginning" },
-    { src: "/images/invitations/saffron-vows.svg", alt: "A shared promise" },
-    { src: "/images/invitations/moonlit-promise.svg", alt: "An evening memory" }
+    { src: "/images/invitations/img3.webp", alt: "A quiet beginning" },
+    { src: "/images/invitations/img2.webp", alt: "A shared promise" },
+    { src: "/images/invitations/img1.webp", alt: "An evening memory" }
   ],
   video: { enabled: false, url: "" },
   closing: { message: "We can't wait to celebrate with you." },

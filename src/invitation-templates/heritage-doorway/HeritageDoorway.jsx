@@ -19,7 +19,7 @@ const symbols = {
 function SymbolMark({ value, className = "" }) {
   const type = value?.type || "none";
   const source = type === "custom" ? asset(value.customMedia) : symbols[type];
-  return source ? <img className={`${styles.symbol} ${className}`} src={source} alt="Ceremonial symbol" /> : null;
+  return source ? <img data-preview-target="opening-symbol" className={`${styles.symbol} ${className}`} src={source} alt="Ceremonial symbol" /> : null;
 }
 
 function ImageLayer({ value, className, alt = "" }) {

@@ -131,6 +131,15 @@ export async function saveInvitationDraft({ user, invitationId, content, theme }
   });
 }
 
+export const invitationExtrasDefaults = {
+  blessing: { enabled: false, type: "none", text: "", asset: null },
+  music: { enabled: false, source: "library", trackId: "", customerAsset: null },
+  map: { enabled: false, displayMode: "button", url: "" },
+  calendar: { enabled: false },
+  gallery: { enabled: false, photos: [] },
+  video: { enabled: false, provider: "youtube", videoId: "", url: "" }
+};
+
 export const updateInvitationDraft = saveInvitationDraft;
 
 export async function unpublishTestInvitation({ user, invitationId }) {

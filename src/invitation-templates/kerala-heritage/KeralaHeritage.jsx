@@ -24,7 +24,7 @@ export default function KeralaHeritage({ invitation, mode = "guest", onChange, o
   const templateStyle = { backgroundColor: theme.background, color: theme.text, fontFamily: theme.bodyFont, "--kerala-accent": theme.accent, "--kerala-border": theme.border, "--kerala-muted": theme.muted, "--kerala-surface": theme.surface };
   const personData = [{ name: couple.primary, role: couple.primaryRole, photo: couple.primaryPhoto }, { name: couple.secondary, role: couple.secondaryRole, photo: couple.secondaryPhoto }];
   const imageStyle = (photo) => photo?.position ? { objectPosition: `${50 + Number(photo.position.x || 0)}% ${50 + Number(photo.position.y || 0)}%`, transform: `scale(${Number(photo.position.zoom || 1)})` } : undefined;
-  const edit = (path, target, value, props = {}) => <EditableText {...props} value={value} mode={mode} previewTarget={target} onChange={(next) => onChange?.(path, next)} onFocus={() => onFocus?.(target)} />;
+  const edit = (path, target, value, props = {}) => <EditableText {...props} value={value} theme={theme} mode={mode} previewTarget={target} onChange={(next) => onChange ? onChange(path, next) : globalThis.__myLetterEditorChange?.(path, next)} onThemeChange={(pathName, next, targetName) => onChange ? onChange(pathName, next, targetName) : globalThis.__myLetterEditorChange?.(pathName, next, targetName)} onFocus={() => onFocus?.(target)} />;
 
   return (
     <main className={styles["kerala-invitation"]} style={templateStyle}>

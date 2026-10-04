@@ -24,7 +24,7 @@ export default function TemplateInformation({ template }) {
           {template.features.map((feature) => <li key={feature} className="rounded-full border border-border px-3 py-2 text-sm font-semibold text-foreground">{feature}</li>)}
         </ul>
       </div>
-      <p className="mt-6 max-w-xl border-l-2 border-primary pl-4 text-sm leading-7 text-muted-foreground">Personalize first. Pay only when you're ready to publish.</p>
+      <p className="mt-6 max-w-xl border-l-2 border-gold pl-4 text-sm leading-7 text-muted-foreground">Create and preview your invitation before publishing.</p>
     </div>
   );
 }

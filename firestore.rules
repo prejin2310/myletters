@@ -49,6 +49,19 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /orders/{orderId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow write: if false;
+      match /events/{eventId} { allow read, write: if false; }
+    }
+
+    // Public marketplace metadata is intentionally limited to published records.
+    // Admin mutations go through the server route, which verifies the Firebase ID token.
+    match /templates/{templateId} {
+      allow read: if resource.data.visibility == "published";
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

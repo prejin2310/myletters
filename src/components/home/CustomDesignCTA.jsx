@@ -1,6 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import Container from "@/components/ui/Container";
-import { activeTemplates } from "@/invitation-templates/catalog";
 
-export default function CustomDesignCTA() { const [first, second] = activeTemplates; return <section className="custom-section"><Container><div className="custom-copy"><p className="eyebrow">Custom design</p><h2>Can&apos;t find the one?<br /><em>We&apos;ll make it yours.</em></h2><p>A custom digital invitation designed around your celebration.</p><Link href="/custom-design" className="button-primary">Explore custom design</Link></div><div className="custom-stage" aria-label="Custom invitation previews"><div className="custom-blob" aria-hidden="true" /><Link href="/custom-design" className="custom-card custom-card--left"><Image src={first.thumbnail} alt="" fill sizes="180px" className="object-cover" /></Link><Link href="/custom-design" className="custom-card custom-card--main"><Image src={second.thumbnail} alt="" fill sizes="230px" className="object-cover" /></Link><Link href="/custom-design" className="custom-card custom-card--right"><Image src={first.thumbnail} alt="" fill sizes="180px" className="object-cover" /></Link></div></Container></section>; }
+export default function CustomDesignCTA() {
+  return (
+    <section className="custom-section" aria-labelledby="custom-design-title">
+      <Container>
+        <div className="custom-mosaic-intro">
+          <div><span className="custom-eyebrow">A little extra magic</span><h2 id="custom-design-title">We design beyond<br /><em>the templates.</em></h2></div>
+          <div><p>Looking for something beyond the listed templates? We create a custom invitation around your celebration—from colours, language and imagery to layout and interactive details. Contact us and we&apos;ll design it with you.</p><Link href="/contact?topic=custom-design" className="custom-intro-link">Contact us for a custom design <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+        </div>
+      </Container>
+    </section>
+  );
+}

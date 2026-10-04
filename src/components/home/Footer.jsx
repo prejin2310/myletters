@@ -1,9 +1,26 @@
+import Link from "next/link";
 import Container from "@/components/ui/Container";
 import SocialLinks from "@/components/shared/SocialLinks";
 import { siteConfig } from "@/config/site";
 
-const links = [["Invitations", "/invitations"], ["Custom Design", "/custom-design"], ["My Invitations", "/my-invitations"]];
+const links = [["Templates", "/invitations"], ["Custom design", "/custom-design"], ["About us", "/about"], ["Contact us", "/contact"], ["Privacy policy", "/privacy-policy"], ["Data storage policy", "/data-storage-policy"]];
 
 export default function Footer() {
-  return <footer className="site-footer"><Container><div className="footer-grid"><div><a href="/" className="font-display text-4xl font-semibold" aria-label={`${siteConfig.name} home`}>{siteConfig.name}</a><p className="mt-3 max-w-xs text-sm leading-7 text-white/65">{siteConfig.tagline}</p><p className="footer-statement">Made for moments<br /><em>worth sharing.</em></p></div><nav className="footer-links" aria-label="Footer navigation"><p className="eyebrow text-blush">Explore</p>{links.map(([label, href]) => <a key={label} href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-white/75 hover:text-white">{label}</a>)}</nav><div><p className="eyebrow text-blush">Follow along</p><SocialLinks className="mt-2" /></div></div><div className="footer-copyright">© {new Date().getFullYear()} {siteConfig.name}</div></Container></footer>;
+  return (
+    <footer className="site-footer">
+      <div className="footer-ticker" aria-hidden="true"><span>MY LETTERS ✦ MADE FOR MOMENTS ✦ MY LETTERS ✦ MADE FOR MOMENTS ✦ MY LETTERS ✦ MADE FOR MOMENTS ✦ MY LETTERS ✦ MADE FOR MOMENTS ✦</span></div>
+      <Container>
+        <div className="footer-feature">
+          <p>Every invitation begins with a feeling. We help you turn that feeling into something beautiful to share.</p>
+          <div><h2>Made for moments<br /><em>worth sharing.</em></h2></div>
+        </div>
+        <div className="footer-bottom">
+          <div><Link href="/" className="footer-brand" aria-label={`${siteConfig.name} home`}>{siteConfig.name}</Link><p>{siteConfig.tagline}</p></div>
+          <nav className="footer-nav" aria-label="Footer navigation">{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+          <div className="footer-social"><span>Follow along</span><SocialLinks /></div>
+        </div>
+        <div className="footer-copyright"><span>© {new Date().getFullYear()} {siteConfig.name}</span><span>Made for moments worth sharing.</span></div>
+      </Container>
+    </footer>
+  );
 }

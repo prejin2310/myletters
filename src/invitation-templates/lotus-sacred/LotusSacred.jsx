@@ -9,7 +9,7 @@ const frameStyle = (value) => value?.position ? { objectPosition: `${50 + Number
 const prettyDate = (value) => { if (!value) return ""; const date = new Date(`${value}T00:00:00`); return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "long", year: "numeric" }).format(date); };
 const timeLabel = (value) => { if (!value) return ""; const [hour, minute] = value.split(":").map(Number); if (Number.isNaN(hour)) return value; return `${hour % 12 || 12}:${String(minute || 0).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`; };
 
-function SymbolMark({ logo, className = "" }) { const source = asset(logo); return source ? <img className={`${styles.symbol} ${className}`} src={source} alt={logo?.alt || "Decorative opening symbol"} /> : null; }
+function SymbolMark({ logo, className = "" }) { const source = asset(logo); return source ? <img data-preview-target="opening-symbol" className={`${styles.symbol} ${className}`} src={source} alt={logo?.alt || "Decorative opening symbol"} /> : null; }
 function Scene({ target, className = "", active, children, id }) { return <section id={id} data-preview-target={target} className={`${styles.scene} ${className} ${active ? styles.active : ""}`} aria-hidden={!active}>{children}</section>; }
 function Ornament() { return <span className={styles.ornament} aria-hidden="true">✦</span>; }
 function MapIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" className={enhancements.actionIcon}><path d="M9 18.5 3.8 21V5.5L9 3l6 2.5L20.2 3v15.5L15 21 9 18.5Z" /><path d="M9 3v15.5M15 5.5V21" /><path d="M12 8.2c1.45 0 2.65 1.15 2.65 2.58 0 1.9-2.65 4.7-2.65 4.7s-2.65-2.8-2.65-4.7A2.62 2.62 0 0 1 12 8.2Z" /></svg>; }

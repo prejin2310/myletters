@@ -5,8 +5,8 @@ const defaultData = {
     secondary: "Arjun",
     primaryRole: "Daughter of Lakshmi & Ravi Nair",
     secondaryRole: "Son of Meera & Suresh Menon",
-    primaryPhoto: "/images/invitations/first-bloom.svg",
-    secondaryPhoto: "/images/invitations/moonlit-promise.svg"
+    primaryPhoto: "/images/invitations/img3.webp",
+    secondaryPhoto: "/images/invitations/img1.webp"
   },
   message: "With the blessings of our families, we invite you to share in the joy of our union and the beginning of a beautiful new chapter.",
   date: {
@@ -23,9 +23,9 @@ const defaultData = {
     { name: "The Heritage Hall", address: "Kumarakom Lake Road, Kottayam, Kerala 686563", mapUrl: "https://maps.google.com/?q=Kumarakom+Lake+Road+Kottayam+Kerala" }
   ],
   gallery: [
-    { src: "/images/invitations/saffron-vows.svg", alt: "Saffron flowers and wedding lamps" },
-    { src: "/images/invitations/moonlit-promise.svg", alt: "Moonlit botanical wedding artwork" },
-    { src: "/images/invitations/first-bloom.svg", alt: "Soft floral wedding artwork" }
+    { src: "/images/invitations/img2.webp", alt: "Saffron flowers and wedding lamps" },
+    { src: "/images/invitations/img1.webp", alt: "Moonlit botanical wedding artwork" },
+    { src: "/images/invitations/img3.webp", alt: "Soft floral wedding artwork" }
   ],
   contacts: [
     { name: "Lakshmi Nair", label: "Family contact", phone: "+91 98470 12345" },

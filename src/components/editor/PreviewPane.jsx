@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import TemplateRenderer from "@/invitation-templates/TemplateRenderer";
 import styles from "./PreviewPane.module.css";
 
-export default function PreviewPane({ templateId, invitation, mode, viewport = "desktop", activeTarget, navigation }) {
+export default function PreviewPane({ templateId, invitation, mode = "editor", viewport = "desktop", activeTarget, navigation, onSelectRegion, onChange, onFocus, user, invitationId }) {
   const paneRef = useRef(null);
   const currentHighlight = useRef(null);
+  const isGuestMode = mode === "guest" || mode === "full";
 
   useEffect(() => {
-    if (mode !== "editing" || !activeTarget || !navigation) return;
+    if (mode !== "editor" || !activeTarget || !navigation) return;
     const pane = paneRef.current;
     const target = [...pane.querySelectorAll("[data-preview-target]")].find((element) => element.dataset.previewTarget === activeTarget);
     if (!target) return;
@@ -28,10 +29,20 @@ export default function PreviewPane({ templateId, invitation, mode, viewport = "
     }
   }, [activeTarget, navigation, mode]);
 
+  const handleClick = (event) => {
+    if (mode !== "editor" || !onSelectRegion) return;
+    const target = event.target.closest?.("[data-preview-target]");
+    if (!target || !paneRef.current?.contains(target)) return;
+    const region = target.dataset.previewTarget;
+    if (!region) return;
+    if (target.closest("a")) event.preventDefault();
+    onSelectRegion(region);
+  };
+
   return (
-    <div ref={paneRef} className={mode === "full" ? styles.full : styles.editing}>
-      <div className={`${mode === "full" ? styles.fullCanvas : styles.editingCanvas} ${viewport === "mobile" ? styles.mobileCanvas : ""}`}>
-        <TemplateRenderer templateId={templateId} invitation={invitation} />
+    <div ref={paneRef} onClick={handleClick} className={`${isGuestMode ? styles.full : styles.editing} ${viewport === "mobile" ? styles.mobileMode : ""}`}>
+      <div className={`${isGuestMode ? styles.fullCanvas : styles.editingCanvas} ${viewport === "mobile" ? styles.mobileCanvas : ""}`}>
+        <TemplateRenderer templateId={templateId} invitation={invitation} mode={mode} onSelectRegion={onSelectRegion} onChange={onChange} onFocus={onFocus} user={user} invitationId={invitationId} />
       </div>
     </div>
   );

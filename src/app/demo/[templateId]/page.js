@@ -18,5 +18,5 @@ export default async function TemplateDemoPage({ params }) {
 
   if (!catalogTemplate || !template || !invitation) notFound();
 
-  return <TemplateRenderer templateId={templateId} invitation={invitation} />;
+  return <TemplateRenderer templateId={templateId} invitation={invitation} mode="guest" />;
 }

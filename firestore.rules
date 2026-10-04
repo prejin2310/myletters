@@ -24,17 +24,29 @@ service cloud.firestore {
                     && ownsInvitationId(invitationId)
                     && request.resource.data.ownerId == request.auth.uid
                     && request.resource.data.status == "draft";
-      // Keep reads queryable by the customer-management page while preserving
-      // owner isolation for both collection queries and direct document reads.
-      allow read: if request.auth != null
+      // A new draft is checked with a direct get before it is created. Allow
+      // that lookup to return "not found" for IDs in the signed-in user's
+      // namespace, while still protecting existing documents. Collection
+      // queries remain restricted to documents owned by the caller.
+      allow get: if request.auth != null
+                 && ownsInvitationId(invitationId)
+                 && (!exists(/databases/$(database)/documents/invitations/$(invitationId))
+                     || get(/databases/$(database)/documents/invitations/$(invitationId)).data.ownerId == request.auth.uid);
+      allow list: if request.auth != null
                   && resource.data.ownerId == request.auth.uid;
       allow update: if request.auth != null
                     && ownsInvitationId(invitationId)
                     && resource.data.ownerId == request.auth.uid
-                    && request.resource.data.ownerId == request.auth.uid;
+                    && request.resource.data.ownerId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content', 'theme', 'updatedAt', 'lastActiveAt']);
       allow delete: if request.auth != null
                     && ownsInvitationId(invitationId)
-                    && resource.data.ownerId == request.auth.uid;
+                    && resource.data.ownerId == request.auth.uid
+                    && resource.data.status == "draft";
+    }
+
+    match /publicInvitations/{slug} {
+      allow read, write: if false;
     }
 
     match /{document=**} {

@@ -10,6 +10,38 @@ export const eventCategories = [
 
 export const templates = [
   {
+    id: "heritage-doorway",
+    slug: "heritage-doorway",
+    name: "Heritage Doorway",
+    category: "Wedding",
+    style: "Cinematic",
+    description: "A cinematic heritage invitation where ceremonial doors open into a warm wedding story.",
+    price: "From Rs. 1,200",
+    thumbnail: "/templates/heritage-doorway/thumbnail.svg",
+    previewAlt: "Heritage Doorway cinematic wedding invitation preview",
+    features: ["Mobile optimized", "Cinematic scenes", "Venue maps", "Photo gallery"],
+    isNew: true,
+    isActive: true,
+    releaseOrder: 4,
+    popularity: 99
+  },
+  {
+    id: "lotus-sacred",
+    slug: "lotus-sacred",
+    name: "Lotus Sacred",
+    category: "Wedding",
+    style: "Cinematic",
+    description: "A cinematic Indian wedding invitation unfolding over a dark lotus pond, with ceremonial typography and quiet natural movement.",
+    price: "From Rs. 1,200",
+    thumbnail: "/templates/lotus-sacred/thumbnail.svg",
+    previewAlt: "Lotus Sacred cinematic wedding invitation preview",
+    features: ["Mobile optimized", "Cinematic scenes", "Venue maps", "Photo gallery"],
+    isNew: true,
+    isActive: true,
+    releaseOrder: 3,
+    popularity: 98
+  },
+  {
     id: "kerala-heritage",
     slug: "kerala-heritage",
     name: "Kerala Heritage",

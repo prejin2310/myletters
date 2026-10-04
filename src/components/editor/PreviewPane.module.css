@@ -1,8 +1,14 @@
-.editing { min-width: 0; background: #f1ece8; padding: 1.25rem .75rem; }
-.editingCanvas { width: 100%; max-width: none; margin: auto; overflow: hidden; background: white; box-shadow: 0 18px 60px rgba(70,17,38,.12); }
-.mobileCanvas { width: min(390px, 100%); }
-.editing :global([data-editor-active="true"]) { outline: 2px solid rgba(163, 68, 99, .62); outline-offset: 5px; }
-.full { min-width: 0; background: #f1ece8; }
-.fullCanvas { max-width: 900px; margin: auto; background: white; }
-@media (min-width: 640px) { .editing { padding: 2rem 1.5rem; } }
+.editing { min-width: 0; background: transparent; padding: 0 .75rem 3rem; }
+.editingCanvas { width: 100%; max-width: 430px; margin: auto; overflow: hidden; background: white; box-shadow: 0 18px 60px rgba(70,17,38,.12); }
+.mobileCanvas { width: 100%; }
+.editing :global([data-editor-active="true"]) { outline: 1px solid rgba(163, 68, 99, .5); outline-offset: 4px; }
+.editing :global([data-preview-target]) { cursor: pointer; transition: outline-color .2s ease, outline-offset .2s ease; }
+.editing :global([data-preview-target]:hover) { outline: 1px dashed rgba(163, 68, 99, .45); outline-offset: 3px; }
+.editing :global(.editable-text) { min-width: .25em; outline: 0; border-radius: .15rem; }
+.editing :global(.editable-text:focus) { outline: 1px solid rgba(163, 68, 99, .45); outline-offset: 3px; }
+.editing :global(.editable-text:empty)::before { content: attr(aria-label); opacity: .45; }
+.full { min-width: 0; background: #061614; }
+.fullCanvas { width: 100%; max-width: none; margin: 0; background: #061614; box-shadow: none; }
+.mobileMode { padding-inline: 0; }
+@media (min-width: 640px) { .editing { padding: 0 1.5rem 3rem; } }
 @media (min-width: 1024px) { .editing { min-height: calc(100svh - 72px); padding-inline: 2.5rem; } }

@@ -49,6 +49,10 @@ export async function verifyFirebaseRequest(request, onStage) {
   return decoded;
 }
 
+export async function requireAuthenticatedUser(request, onStage) {
+  return verifyFirebaseRequest(request, onStage);
+}
+
 export async function requireInvitationOwner(invitationId, uid, onStage) {
   const snapshot = await getFirebaseAdminFirestore().doc(`invitations/${invitationId}`).get();
   onStage?.("Firestore invitation loaded", { exists: snapshot.exists });

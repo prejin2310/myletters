@@ -4,6 +4,12 @@ import keralaHeritageEditorConfig from "./kerala-heritage/editorConfig";
 import BotanicalWatercolor from "./botanical-watercolor/BotanicalWatercolor";
 import botanicalWatercolorDefaultData from "./botanical-watercolor/defaultData";
 import botanicalWatercolorEditorConfig from "./botanical-watercolor/editorConfig";
+import LotusSacred from "./lotus-sacred/LotusSacred";
+import lotusSacredDefaultData from "./lotus-sacred/defaultData";
+import lotusSacredEditorConfig from "./lotus-sacred/editorConfig";
+import HeritageDoorway from "./heritage-doorway/HeritageDoorway";
+import heritageDoorwayDefaultData from "./heritage-doorway/defaultData";
+import heritageDoorwayEditorConfig from "./heritage-doorway/editorConfig";
 
 export const invitationTemplateRegistry = {
   "kerala-heritage": {
@@ -19,6 +25,20 @@ export const invitationTemplateRegistry = {
     editorConfig: botanicalWatercolorEditorConfig,
     draftExpiryDays: 10,
     getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
+  },
+  "lotus-sacred": {
+    component: LotusSacred,
+    defaultData: lotusSacredDefaultData,
+    editorConfig: lotusSacredEditorConfig,
+    draftExpiryDays: 10,
+    getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
+  },
+  "heritage-doorway": {
+    component: HeritageDoorway,
+    defaultData: heritageDoorwayDefaultData,
+    editorConfig: heritageDoorwayEditorConfig,
+    draftExpiryDays: 10,
+    getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
   }
 };
 

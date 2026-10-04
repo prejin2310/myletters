@@ -1,0 +1,6 @@
+import Image from "next/image";
+import Link from "next/link";
+import Container from "@/components/ui/Container";
+import { activeTemplates } from "@/invitation-templates/catalog";
+
+export default function CustomDesignCTA() { const [first, second] = activeTemplates; return <section className="custom-section"><Container><div className="custom-copy"><p className="eyebrow">Custom design</p><h2>Can&apos;t find the one?<br /><em>We&apos;ll make it yours.</em></h2><p>A custom digital invitation designed around your celebration.</p><Link href="/custom-design" className="button-primary">Explore custom design</Link></div><div className="custom-stage" aria-label="Custom invitation previews"><div className="custom-blob" aria-hidden="true" /><Link href="/custom-design" className="custom-card custom-card--left"><Image src={first.thumbnail} alt="" fill sizes="180px" className="object-cover" /></Link><Link href="/custom-design" className="custom-card custom-card--main"><Image src={second.thumbnail} alt="" fill sizes="230px" className="object-cover" /></Link><Link href="/custom-design" className="custom-card custom-card--right"><Image src={first.thumbnail} alt="" fill sizes="180px" className="object-cover" /></Link></div></Container></section>; }

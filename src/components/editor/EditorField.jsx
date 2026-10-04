@@ -9,59 +9,20 @@ export default function EditorField({ field, content, theme, onChange, onFocus, 
   const value = getNestedValue(source, field.path) ?? field.defaultValue ?? "";
   const id = `field-${field.path.replaceAll(".", "-")}`;
   const inputRef = useRef(null);
-  const [status, setStatus] = useState("empty");
-  const [error, setError] = useState("");
-  const imageSource = typeof value === "string" ? value : mediaUrls?.[value?.path] || value?.src || "";
-  const common = {
-    id,
-    name: field.path,
-    value,
-    placeholder: field.placeholder,
-    required: field.required,
-    onChange: (event) => onChange(field.path, event.target.value, field.target),
-    onFocus: () => onFocus(field.previewTarget),
-    className: "mt-2 min-h-12 w-full rounded-xl border border-input bg-white px-4 py-3 text-sm text-foreground shadow-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-blush-soft"
-  };
-
+  const [status, setStatus] = useState("");
+  const imageValue = value && typeof value === "object" ? value : { src: value || "" };
+  const imageSource = mediaUrls?.[imageValue.path] || imageValue.src;
+  const change = (next) => onChange(field.path, next, field.target);
   if (field.type === "image") {
-    const choosePhoto = async (event) => {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file) return;
-      if (file.size > 5 * 1024 * 1024) { setError("Please choose an image smaller than 5 MB."); setStatus("error"); return; }
-      setError("");
-      setStatus("processing");
-      try {
-        setStatus("uploading");
-        const result = await uploadInvitationImage({ user, invitationId, file });
-        onChange(field.path, result.reference, field.target);
-        onMediaReady(result.reference.path, result.url);
-        setStatus("ready");
-      } catch (uploadError) {
-        setError(uploadError.message || "We couldn't upload this photo. Please try again.");
-        setStatus("error");
-      }
+    const choose = async (event) => {
+      const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
+      setStatus("Uploading...");
+      try { const result = await uploadInvitationImage({ user, invitationId, file }); change({ ...result.reference, alt: imageValue.alt || "" }); onMediaReady(result.reference.path, result.url); setStatus("Photo ready"); }
+      catch (error) { setStatus(error.message || "Upload failed"); }
     };
-    const removePhoto = () => { onChange(field.path, null, field.target); setStatus("empty"); setError(""); };
-    return <div className="block text-sm font-semibold text-foreground" onFocus={() => onFocus(field.previewTarget)}>
-      <span>{field.label}</span>
-      <div className="mt-2 rounded-xl border border-dashed border-input bg-surface-subtle p-3">
-        {imageSource ? <img src={imageSource} alt="" className="h-36 w-full rounded-lg object-cover" /> : <div className="grid h-36 place-items-center rounded-lg bg-white text-sm text-muted-foreground">No photo selected</div>}
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-white">{imageSource ? "Replace photo" : "Choose photo"}</button>
-          {imageSource ? <button type="button" onClick={removePhoto} className="min-h-11 rounded-lg border border-border bg-white px-4 text-sm font-bold text-primary">Remove photo</button> : null}
-        </div>
-        <input ref={inputRef} id={id} name={field.path} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={choosePhoto} className="sr-only" />
-        <p className="mt-2 text-xs font-normal text-muted-foreground" role="status">{status === "processing" ? "Preparing photo..." : status === "uploading" ? "Uploading..." : status === "ready" ? "Photo ready" : "JPEG, PNG, WebP, HEIC or HEIF · max 5 MB"}</p>
-        {error ? <p className="mt-1 text-xs font-normal text-rose-700" role="alert">{error}</p> : null}
-      </div>
-    </div>;
+    const frame = { x: 0, y: 0, zoom: 1, ...(imageValue.position || {}) };
+    return <div className="grid gap-2"><span className="text-sm font-semibold">{field.label}</span>{imageSource ? <img src={imageSource} alt="" className="h-32 w-full rounded-lg object-cover" style={{ objectPosition: `${50 + Number(frame.x)}% ${50 + Number(frame.y)}%`, transform: `scale(${Number(frame.zoom)})` }} /> : <div className="grid h-32 place-items-center rounded-lg bg-surface-subtle text-xs text-muted-foreground">No photo selected</div>}<div className="flex flex-wrap gap-2"><button type="button" onClick={() => inputRef.current?.click()} className="min-h-10 rounded-lg bg-primary px-3 text-xs font-bold text-white">{imageSource ? "Replace" : "Choose photo"}</button>{imageSource ? <button type="button" onClick={() => change(null)} className="min-h-10 rounded-lg border border-border px-3 text-xs font-bold text-primary">Remove</button> : null}</div><input ref={inputRef} type="file" accept="image/*" onChange={choose} className="sr-only" /><span className="text-xs text-muted-foreground" role="status">{status}</span>{imageSource ? <label className="text-xs">Adjust zoom<input type="range" min="1" max="2" step=".05" value={frame.zoom} onChange={(event) => change({ ...imageValue, position: { ...frame, zoom: Number(event.target.value) } })} className="ml-2 align-middle accent-primary" /></label> : null}</div>;
   }
-
-  return (
-    <label htmlFor={id} className="block text-sm font-semibold text-foreground">
-      {field.label}
-      {field.type === "textarea" ? <textarea {...common} rows={field.rows || 3} /> : field.type === "range" ? <div className="mt-2 flex items-center gap-3"><input {...common} type="range" min={field.min} max={field.max} step={field.step || 1} className="min-h-11 w-full accent-primary" /><output htmlFor={id} className="w-14 text-right text-xs font-semibold text-primary">{value}px</output></div> : <input {...common} type={field.type === "date" || field.type === "time" ? "text" : field.type} />}
-    </label>
-  );
+  const common = { id, name: field.path, value, placeholder: field.placeholder, required: field.required, onChange: (event) => change(event.target.value), onFocus: () => onFocus(field.previewTarget), className: "mt-1 min-h-11 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-blush-soft" };
+  return <label htmlFor={id} className="grid gap-1 text-sm font-semibold text-foreground">{field.label}{field.type === "textarea" ? <textarea {...common} rows={field.rows || 3} maxLength={field.maxLength} /> : field.type === "checkbox" ? <span className="flex items-center gap-2"><input id={id} type="checkbox" checked={Boolean(value)} onChange={(event) => change(event.target.checked)} className="h-4 w-4 accent-primary" />{field.description || "Show section"}</span> : field.type === "select" ? <select {...common}>{field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : <input {...common} type={field.type === "date" || field.type === "time" ? field.type : field.type} maxLength={field.maxLength} />}</label>;
 }

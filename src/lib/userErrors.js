@@ -1,6 +1,11 @@
 export function getUserFacingError(error, action = "general") {
   const code = error?.code || "";
 
+  if (code === "auth/invalid-phone-number" || code === "auth/missing-phone-number") return "Enter a valid 10-digit mobile number.";
+  if (code === "auth/invalid-verification-code") return "That verification code isn't correct. Try again.";
+  if (code === "auth/code-expired" || code === "auth/session-expired") return "This verification code has expired. Request a new code.";
+  if (code === "auth/too-many-requests" || code === "auth/quota-exceeded") return "Too many attempts. Please wait a while and try again.";
+  if (code === "auth/captcha-check-failed") return "We couldn't verify this request. Please try again.";
   if (code === "auth/popup-closed-by-user") return "Sign-in was cancelled. You can try again.";
   if (code === "auth/popup-blocked") return "Your browser blocked the sign-in window. Please allow popups and try again.";
   if (code === "auth/network-request-failed" || code === "unavailable") return "You're offline or your connection is unstable. Please try again.";
@@ -12,6 +17,10 @@ export function getUserFacingError(error, action = "general") {
 }
 
 export function normalizeIndianWhatsApp(value) {
+  return normalizeIndianPhone(value);
+}
+
+export function normalizeIndianPhone(value) {
   const digits = String(value || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
   return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : "";
 }

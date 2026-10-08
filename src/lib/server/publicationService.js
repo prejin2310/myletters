@@ -50,7 +50,7 @@ export async function publishInvitation({ invitationId, authenticatedUser, payme
     if (!snapshot.exists) { const e = new Error("Invitation is not ready to publish."); e.code = "invalid-invitation"; throw e; }
     const invitation = { id: snapshot.id, ...snapshot.data() };
     if (invitation.ownerId !== authenticatedUser.uid) { const e = new Error("Invitation ownership could not be verified."); e.code = "forbidden"; throw e; }
-    if (invitation.status === "published" && invitation.publicationMode === "test" && invitation.slug) {
+    if (invitation.status === "published" && invitation.slug) {
       return { slug: invitation.slug, alreadyPublished: true };
     }
     if (invitation.status !== "draft") { const e = new Error("Invitation is not ready to publish."); e.code = "invalid-invitation"; throw e; }
@@ -65,7 +65,6 @@ export async function publishInvitation({ invitationId, authenticatedUser, payme
     transaction.set(publicRef, publicData);
     transaction.update(invitationRef, {
       status: "published",
-      publicationMode: "test",
       slug,
       publishedAt: FieldValue.serverTimestamp(),
       payment: paymentContext,
@@ -73,22 +72,6 @@ export async function publishInvitation({ invitationId, authenticatedUser, payme
       lastActiveAt: FieldValue.serverTimestamp()
     });
     return { slug, alreadyPublished: false };
-  });
-}
-
-export async function unpublishTestInvitation({ invitationId, authenticatedUser }) {
-  const db = getFirebaseAdminFirestore();
-  const invitationRef = db.doc(`invitations/${invitationId}`);
-  return db.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(invitationRef);
-    if (!snapshot.exists || snapshot.data().ownerId !== authenticatedUser.uid) { const e = new Error("Invitation ownership could not be verified."); e.code = "forbidden"; throw e; }
-    const invitation = snapshot.data();
-    if (invitation.status !== "published" || invitation.publicationMode !== "test" || !invitation.slug) { const e = new Error("This invitation cannot be unpublished."); e.code = "invalid-invitation"; throw e; }
-    const drafts = await transaction.get(db.collection("invitations").where("ownerId", "==", authenticatedUser.uid).where("status", "==", "draft"));
-    if (drafts.size >= 2) { const e = new Error("You already have 2 active drafts. Delete a draft before unpublishing this invitation."); e.code = "draft-limit"; throw e; }
-    transaction.delete(db.doc(`publicInvitations/${invitation.slug}`));
-    transaction.update(invitationRef, { status: "draft", publicationMode: FieldValue.delete(), slug: FieldValue.delete(), publishedAt: FieldValue.delete(), payment: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp(), lastActiveAt: FieldValue.serverTimestamp() });
-    return { ok: true };
   });
 }
 

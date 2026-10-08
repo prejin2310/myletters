@@ -13,8 +13,30 @@ import heritageDoorwayEditorConfig from "./heritage-doorway/editorConfig";
 import BotanicalMonogram from "./botanical-monogram/BotanicalMonogram";
 import botanicalMonogramDefaultData from "./botanical-monogram/defaultData";
 import botanicalMonogramEditorConfig from "./botanical-monogram/editorConfig";
+import WatercolorBloom from "./watercolor-bloom/WatercolorBloom";
+import watercolorBloomDefaultData from "./watercolor-bloom/defaultData";
+import watercolorBloomEditorConfig from "./watercolor-bloom/editorConfig";
+import GoldenBloom from "./golden-bloom/GoldenBloom";
+import goldenBloomDefaultData from "./golden-bloom/defaultData";
+import goldenBloomEditorConfig from "./golden-bloom/editorConfig";
 
 export const invitationTemplateRegistry = {
+  "golden-bloom": {
+    component: GoldenBloom,
+    defaultData: goldenBloomDefaultData,
+    editorConfig: goldenBloomEditorConfig,
+    allowedFonts: { english: ["cormorant", "playfair", "lora"], malayalam: ["noto-serif-malayalam", "manjari"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
+    draftExpiryDays: 10,
+    getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
+  },
+  "watercolor-bloom": {
+    component: WatercolorBloom,
+    defaultData: watercolorBloomDefaultData,
+    editorConfig: watercolorBloomEditorConfig,
+    allowedFonts: { english: ["cormorant", "playfair", "lora"], malayalam: ["noto-serif-malayalam", "manjari"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
+    draftExpiryDays: 10,
+    getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
+  },
   "botanical-monogram": {
     component: BotanicalMonogram,
     defaultData: botanicalMonogramDefaultData,

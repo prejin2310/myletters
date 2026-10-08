@@ -12,7 +12,6 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!auth) {
@@ -24,7 +23,6 @@ export function AuthProvider({ children }) {
     let current = true;
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
-      setIsAdmin(false);
       setAuthReady(true);
       if (!nextUser) {
         if (current) setProfile(null);
@@ -34,10 +32,6 @@ export function AuthProvider({ children }) {
 
       setProfileLoading(true);
       try {
-        const token = await nextUser.getIdToken();
-        const sessionResponse = await globalThis.fetch("/api/auth/session", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-        const session = await sessionResponse.json();
-        if (current) setIsAdmin(session.authenticated === true && session.isAdmin === true);
         const profileSnapshot = await getDoc(doc(db, "users", nextUser.uid));
         if (current) setProfile(profileSnapshot.exists() ? profileSnapshot.data() : null);
       } catch (error) {
@@ -104,7 +98,7 @@ export function AuthProvider({ children }) {
     setProfile((currentProfile) => ({ ...currentProfile, ...profileData, updatedAt: new Date() }));
   }
 
-  const value = useMemo(() => ({ user, profile, isAdmin, authReady, profileLoading, loading: !authReady || profileLoading, profileComplete: Boolean(profile?.profileComplete), signInWithGoogle, sendPhoneCode, confirmPhoneCode, signOut: () => firebaseSignOut(auth), completeProfile, updateProfile }), [authReady, isAdmin, profile, profileLoading, user]);
+  const value = useMemo(() => ({ user, profile, authReady, profileLoading, loading: !authReady || profileLoading, profileComplete: Boolean(profile?.profileComplete), signInWithGoogle, sendPhoneCode, confirmPhoneCode, signOut: () => firebaseSignOut(auth), completeProfile, updateProfile }), [authReady, profile, profileLoading, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

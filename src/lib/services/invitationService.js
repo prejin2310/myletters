@@ -141,11 +141,3 @@ export const invitationExtrasDefaults = {
 };
 
 export const updateInvitationDraft = saveInvitationDraft;
-
-export async function unpublishTestInvitation({ user, invitationId }) {
-  if (!user?.uid) throw new Error("You must be signed in.");
-  const response = await globalThis.fetch(`/api/invitations/${invitationId}/test-publish`, { method: "DELETE", headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.code || "UNPUBLISH_FAILED");
-  return result;
-}

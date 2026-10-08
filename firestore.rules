@@ -7,6 +7,14 @@ service cloud.firestore {
              && invitationId.matches('^' + request.auth.uid + '_.*$');
     }
 
+    // New customer drafts may only use an active template that has a server
+    // approved QA record. Existing invitations intentionally do not depend on
+    // this rule, so a later QA re-test never interrupts an owned draft.
+    function templatePurchasable(templateId) {
+      return get(/databases/$(database)/documents/templates/$(templateId)).data.active == true
+             && get(/databases/$(database)/documents/templateQa/$(templateId)).data.status == "ready";
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
@@ -23,7 +31,8 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && ownsInvitationId(invitationId)
                     && request.resource.data.ownerId == request.auth.uid
-                    && request.resource.data.status == "draft";
+                    && request.resource.data.status == "draft"
+                    && templatePurchasable(request.resource.data.templateId);
       // A new draft is checked with a direct get before it is created. Allow
       // that lookup to return "not found" for IDs in the signed-in user's
       // namespace, while still protecting existing documents. Collection
@@ -56,7 +65,6 @@ service cloud.firestore {
     }
 
     // Public marketplace metadata is intentionally limited to published records.
-    // Admin mutations go through the server route, which verifies the Firebase ID token.
     match /templates/{templateId} {
       allow read: if resource.data.visibility == "published";
       allow write: if false;

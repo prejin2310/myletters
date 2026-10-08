@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 
 function safeReturnTo(value) { return value && value.startsWith("/") && !value.startsWith("//") ? value : "/customize"; }
 
-export default function LoginForm({ adminMode = false }) {
+export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { signInWithGoogle, sendPhoneCode, confirmPhoneCode } = useAuth();
@@ -22,11 +22,11 @@ export default function LoginForm({ adminMode = false }) {
   const [confirmation, setConfirmation] = useState(null);
   const verifier = useRef(null);
   useEffect(() => () => { verifier.current?.clear(); }, []);
-  const returnTo = adminMode ? "/admin" : safeReturnTo(searchParams.get("returnTo"));
+  const returnTo = safeReturnTo(searchParams.get("returnTo"));
 
   async function handleGoogleSignIn() {
     setBusy(true); setError("");
-    try { const result = await signInWithGoogle(); router.replace(adminMode || result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); }
+    try { const result = await signInWithGoogle(); router.replace(result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); }
     catch (signInError) { const message = getUserFacingError(signInError, "sign-in"); setError(message); toast.error(message, "Sign-in unavailable"); setBusy(false); }
   }
 
@@ -46,7 +46,7 @@ export default function LoginForm({ adminMode = false }) {
   async function handleVerifyCode() {
     if (code.length !== 6 || !confirmation) { setError("Enter the 6-digit verification code."); return; }
     setBusy(true); setError("");
-    try { const result = await confirmPhoneCode(confirmation, code); verifier.current?.clear(); router.replace(adminMode || result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); }
+    try { const result = await confirmPhoneCode(confirmation, code); verifier.current?.clear(); router.replace(result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); }
     catch (phoneError) { setError(getUserFacingError(phoneError, "sign-in")); setBusy(false); }
   }
 

@@ -2,7 +2,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/home/Footer";
 import MarketplaceBrowser from "@/components/invitations/MarketplaceBrowser";
 import Container from "@/components/ui/Container";
-import { activeTemplates, eventCategories, invitationStyles } from "@/invitation-templates/catalog";
+import { eventCategories, invitationStyles } from "@/invitation-templates/catalog";
 import { listTemplateMetadata } from "@/lib/server/templateMetadata";
 
 export const metadata = {
@@ -11,19 +11,11 @@ export const metadata = {
 };
 
 export default async function InvitationsPage() {
-  let marketplaceTemplates = activeTemplates;
+  let marketplaceTemplates = [];
   try {
     const published = await listTemplateMetadata({ publicOnly: true });
-    // Use the catalog as the public fallback until templates are configured and
-    // marked as published in the admin collection.
-    if (published.length) {
-      marketplaceTemplates = published.map((item) => {
-        const catalog = activeTemplates.find((template) => template.id === item.templateId);
-        if (!catalog) return null;
-        return { ...catalog, ...item, id: item.templateId, slug: item.templateId, thumbnail: item.thumbnail?.url || catalog?.thumbnail, style: item.tags?.[0] || catalog?.style || "", price: `From Rs. ${item.price}`, previewAlt: `${item.name || catalog?.name || item.templateId} invitation preview`, features: item.tags?.length ? item.tags : (catalog?.features || []) };
-      }).filter(Boolean);
-    }
-  } catch { marketplaceTemplates = activeTemplates; }
+    marketplaceTemplates = published.map((item) => ({ ...item, id: item.templateId, slug: item.templateId, thumbnail: item.thumbnail?.url || item.thumbnail || null, style: item.tags?.[0] || item.styleTags?.[0] || "", price: item.price === 0 ? "Free" : `From Rs. ${item.price}`, previewAlt: `${item.name || item.templateId} invitation preview`, features: item.styleTags || item.tags || [] }));
+  } catch {}
   const styles = [...new Set(marketplaceTemplates.flatMap((item) => item.tags || [item.style]).filter(Boolean))];
   return (
     <>

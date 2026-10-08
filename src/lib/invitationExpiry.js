@@ -1,4 +1,4 @@
-import { DRAFT_RETENTION_DAYS } from "@/lib/invitationPolicy";
+import { DRAFT_RETENTION_DAYS, DRAFT_WARNING_DAYS } from "@/lib/invitationPolicy";
 
 export function asInvitationDate(value) {
   if (!value) return null;
@@ -18,7 +18,7 @@ export function getDraftExpiry(invitation, now = new Date()) {
   if (!lastSavedAt) return { daysLeft: null, expiresAt: null, isNearExpiry: false, isExpired: false };
   const expiresAt = new Date(lastSavedAt.getTime() + DRAFT_RETENTION_DAYS * 86400000);
   const daysLeft = Math.max(0, Math.ceil((expiresAt.getTime() - now.getTime()) / 86400000));
-  return { daysLeft, expiresAt, isNearExpiry: daysLeft <= 2, isExpired: expiresAt.getTime() <= now.getTime() };
+  return { daysLeft, expiresAt, isNearExpiry: daysLeft <= DRAFT_WARNING_DAYS, isExpired: expiresAt.getTime() <= now.getTime() };
 }
 
 export function formatDraftExpiry(invitation, now = new Date()) {

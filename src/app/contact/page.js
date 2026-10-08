@@ -1,7 +1,7 @@
 import ContactForm from "@/components/contact/ContactForm";
 import InfoPageShell from "@/components/layout/InfoPageShell";
 
-export const metadata = { title: "Contact Us | My Letters", description: "Ask a question or tell us about a custom invitation idea." };
+export const metadata = { title: "Contact Us | Momentia", description: "Ask a question or tell us about a custom invitation idea." };
 
 export default async function ContactPage({ searchParams }) {
   const { topic } = await searchParams;

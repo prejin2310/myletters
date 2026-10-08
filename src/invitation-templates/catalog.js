@@ -10,6 +10,38 @@ export const eventCategories = [
 
 export const templates = [
   {
+    id: "golden-bloom",
+    slug: "golden-bloom",
+    name: "Golden Bloom",
+    category: "Wedding",
+    style: "Sunflower",
+    description: "A warm watercolor wedding invitation with golden sunflowers, editorial typography and cinematic floral movement.",
+    price: "From Rs. 1,200",
+    thumbnail: "/templates/golden-bloom/thumbnail.svg",
+    previewAlt: "Golden Bloom cinematic sunflower wedding invitation preview",
+    features: ["Mobile optimized", "Cinematic scenes", "Venue maps", "Photo gallery"],
+    isNew: true,
+    isActive: true,
+    releaseOrder: 7,
+    popularity: 100
+  },
+  {
+    id: "watercolor-bloom",
+    slug: "watercolor-bloom",
+    name: "Watercolor Bloom",
+    category: "Wedding",
+    style: "Watercolor",
+    description: "A romantic watercolor wedding invitation with expressive florals, editorial typography and flowing cinematic transitions.",
+    price: "From Rs. 1,200",
+    thumbnail: "/templates/watercolor-bloom/thumbnail.svg",
+    previewAlt: "Watercolor Bloom cinematic floral wedding invitation preview",
+    features: ["Mobile optimized", "Cinematic scenes", "Venue maps", "Photo gallery"],
+    isNew: true,
+    isActive: true,
+    releaseOrder: 6,
+    popularity: 99
+  },
+  {
     id: "botanical-monogram",
     slug: "botanical-monogram",
     name: "Botanical Monogram",

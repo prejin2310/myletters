@@ -1,0 +1,5 @@
+# These values are deployment configuration, not credentials. Cashfree's mode is
+# intentionally exposed to the browser, and the bucket name is not a Supabase key.
+# Keep Netlify's secret scan enabled for every other environment variable.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_CASHFREE_ENV,SUPABASE_INVITATION_MEDIA_BUCKET"

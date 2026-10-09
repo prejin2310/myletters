@@ -28,15 +28,15 @@ export async function createOrderForInvitation({ invitationId, uid, origin }) {
   const amount = Number(template.price);
   if (!Number.isInteger(amount) || amount < 0) throw new Error("Template price is invalid.");
 
+  const config = getCashfreeConfig();
   const existing = await db.collection("orders").where("invitationId", "==", invitationId).where("paymentStatus", "in", ["pending", "paid"]).limit(10).get();
-  const reusable = existing.docs.find((doc) => doc.data()?.userId === uid && doc.data()?.amount === amount && doc.data()?.environment === getCashfreeConfig().environment);
+  const reusable = existing.docs.find((doc) => doc.data()?.userId === uid && doc.data()?.amount === amount && doc.data()?.environment === config.environment);
   if (reusable) {
     const order = { id: reusable.id, ...reusable.data() };
     if (order.paymentStatus === "paid") return { alreadyPublished: true, publicationId: invitation.slug, orderId: order.id };
-    if (order.cashfree?.paymentSessionId) return { orderId: order.id, paymentSessionId: order.cashfree.paymentSessionId, amount: order.amount, currency: order.currency };
+    if (order.cashfree?.paymentSessionId) return { orderId: order.id, paymentSessionId: order.cashfree.paymentSessionId, amount: order.amount, currency: order.currency, cashfreeEnvironment: config.environment };
   }
   const orderId = newInternalOrderId();
-  const config = getCashfreeConfig();
   const profile = (await db.doc(`users/${uid}`).get()).data() || {};
   const phone = String(profile.phone || profile.phoneNumber || "").replace(/[^0-9+]/g, "");
   if (!phone || phone.length < 8) { const e = new Error("A phone number is required before payment."); e.code = "customer-details-required"; throw e; }
@@ -47,7 +47,7 @@ export async function createOrderForInvitation({ invitationId, uid, origin }) {
   }
   const cashfree = await createCashfreeOrder({ order_id: orderId, order_amount: amount, order_currency: "INR", customer_details: { customer_id: safeCustomerId(uid), customer_name: String(profile.name || "Customer").slice(0, 100), customer_email: String(profile.email || "").slice(0, 100), customer_phone: phone }, order_meta: { return_url: `${origin}/payment/return?order_id=${encodeURIComponent(orderId)}`, notify_url: `${origin}/api/webhooks/cashfree` } });
   await db.doc(`orders/${orderId}`).set({ userId: uid, invitationId, templateId: invitation.templateId, templateSnapshot: snapshot, amount, currency: "INR", environment: config.environment, provider: "cashfree", paymentStatus: "pending", orderStatus: "created", publicationStatus: "pending", cashfree: { orderId, cfOrderId: cashfree.cf_order_id || null, paymentSessionId: cashfree.payment_session_id }, publicationId: null, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), paidAt: null });
-  return { orderId, paymentSessionId: cashfree.payment_session_id, amount, currency: "INR" };
+  return { orderId, paymentSessionId: cashfree.payment_session_id, amount, currency: "INR", cashfreeEnvironment: config.environment };
 }
 
 function providerState(payments) {

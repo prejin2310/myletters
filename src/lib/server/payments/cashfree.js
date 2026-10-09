@@ -7,7 +7,9 @@ const SANDBOX_API = "https://sandbox.cashfree.com/pg";
 const PRODUCTION_API = "https://api.cashfree.com/pg";
 
 export function getCashfreeConfig() {
-  const environment = process.env.CASHFREE_ENV === "production" ? "production" : "sandbox";
+  // Netlify sets CONTEXT to "production" only for the live site. Preview and
+  // local environments deliberately use Cashfree's sandbox.
+  const environment = process.env.CONTEXT === "production" ? "production" : "sandbox";
   const clientId = process.env.CASHFREE_CLIENT_ID;
   const clientSecret = process.env.CASHFREE_CLIENT_SECRET;
   if (!clientId || !clientSecret) throw new Error("Cashfree is not configured.");

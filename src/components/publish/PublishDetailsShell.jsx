@@ -45,7 +45,7 @@ export default function PublishDetailsShell() {
         return;
       }
       if (!window.Cashfree) throw new Error("Checkout is still loading. Please try again.");
-      const cashfree = window.Cashfree({ mode: process.env.NEXT_PUBLIC_CASHFREE_ENV === "production" ? "production" : "sandbox" });
+      const cashfree = window.Cashfree({ mode: data.cashfreeEnvironment === "production" ? "production" : "sandbox" });
       await cashfree.checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: "_self" });
     } catch (error) {
       toast.error(error.message === "A phone number is required before payment." ? "Add a phone number in Account before paying." : "We couldn't start the payment. Please try again.", "Payment unavailable");

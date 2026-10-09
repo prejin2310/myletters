@@ -22,8 +22,8 @@ function detectInputType(file) {
 
 async function decodeSource(buffer, type, name) {
   if (!isHeic(type, name)) return buffer;
-  const module = await import("heic-convert");
-  const convert = module.default || module;
+  const heicConverter = await import("heic-convert");
+  const convert = heicConverter.default || heicConverter;
   return globalThis.Buffer.from(await convert({ buffer, format: "JPEG", quality: 1 }));
 }
 

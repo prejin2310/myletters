@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Container from "@/components/ui/Container";
 import InitialsAvatar from "@/components/ui/InitialsAvatar";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -42,7 +43,8 @@ function SearchPanel({ open, onClose }) {
 }
 
 export default function Navbar({ overlapHero = false }) {
-  const { user, profile, authReady } = useAuth();
+  const { user, profile, authReady, signOut } = useAuth();
+  const router = useRouter();
   const [accountOpen, setAccountOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,6 +52,11 @@ export default function Navbar({ overlapHero = false }) {
   const toggleSearch = () => { setSearchOpen((current) => !current); setAccountOpen(false); setMenuOpen(false); };
   const toggleAccount = () => { setAccountOpen((current) => !current); setSearchOpen(false); setMenuOpen(false); };
   const toggleMenu = () => { setMenuOpen((current) => !current); setSearchOpen(false); setAccountOpen(false); };
+  async function handleMobileLogout() {
+    await signOut();
+    setMenuOpen(false);
+    router.replace("/");
+  }
   const avatar = !authReady ? <span className="h-10 w-10 rounded-full bg-white/80" aria-hidden="true" /> : user ? <button ref={anchorRef} type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full p-0.5 transition hover:bg-blush-soft" aria-expanded={accountOpen} aria-haspopup="dialog" aria-label="Open account menu" onClick={toggleAccount}><InitialsAvatar user={user} profile={profile} size="sm" /></button> : <Link href="/login" className="nav-guest-avatar" aria-label="Sign in">ML</Link>;
 
   return (
@@ -64,7 +71,7 @@ export default function Navbar({ overlapHero = false }) {
             <button type="button" onClick={toggleMenu} className="grid min-h-11 min-w-11 place-items-center rounded-full text-primary hover:bg-blush-soft min-[1100px]:hidden" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
           <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
-          {menuOpen ? <nav id="mobile-navigation" className="platform-mobile-nav absolute inset-x-0 top-[calc(100%+.5rem)] grid gap-1 p-3 shadow-sm min-[1100px]:hidden" aria-label="Mobile navigation"><Link href="/invitations" onClick={() => setMenuOpen(false)}>Browse templates <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/#how-it-works-title" onClick={() => setMenuOpen(false)}>How it works <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/custom-design" onClick={() => setMenuOpen(false)}>Custom design <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/my-invitations" onClick={() => setMenuOpen(false)}>My invitations <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>{user ? <Link href="/account" onClick={() => setMenuOpen(false)} className="mobile-profile-button">Profile <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link> : <Link href="/login" onClick={() => setMenuOpen(false)} className="mobile-profile-button">Sign in <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>}</nav> : null}
+          {menuOpen ? <nav id="mobile-navigation" className="platform-mobile-nav absolute inset-x-0 top-[calc(100%+.5rem)] grid gap-1 p-3 shadow-sm min-[1100px]:hidden" aria-label="Mobile navigation"><Link href="/invitations" onClick={() => setMenuOpen(false)}>Browse templates <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/#how-it-works-title" onClick={() => setMenuOpen(false)}>How it works <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/custom-design" onClick={() => setMenuOpen(false)}>Custom design <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/my-invitations" onClick={() => setMenuOpen(false)}>My invitations <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>{user ? <><Link href="/account" onClick={() => setMenuOpen(false)} className="mobile-profile-button">Profile <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><button type="button" onClick={handleMobileLogout} className="mobile-profile-button w-full text-left">Log out</button></> : <Link href="/login" onClick={() => setMenuOpen(false)} className="mobile-profile-button">Sign in <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>}</nav> : null}
           <AccountPopover open={accountOpen} onClose={() => setAccountOpen(false)} anchorRef={anchorRef} />
         </div>
       </Container>

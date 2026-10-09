@@ -11,7 +11,7 @@ export default function OnboardingForm() {
   const toast = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnTo = searchParams.get("returnTo")?.startsWith("/") ? searchParams.get("returnTo") : "/customize";
+  const returnTo = searchParams.get("returnTo")?.startsWith("/") ? searchParams.get("returnTo") : "/";
   const [name, setName] = useState(profile?.name || user?.displayName || "");
   const [place, setPlace] = useState(profile?.place || "");
   const [mobile, setMobile] = useState(profile?.whatsapp?.replace(/^\+91/, "") || "");

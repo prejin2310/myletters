@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Momentia",
-  tagline: "Digital invitations for life's beautiful moments.",
+  tagline: "Made for moments.",
   socialLinks: [
     { label: "Instagram", href: "https://www.instagram.com/" },
     { label: "Facebook", href: "https://www.facebook.com/" },

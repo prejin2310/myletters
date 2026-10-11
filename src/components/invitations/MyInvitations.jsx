@@ -10,6 +10,8 @@ import { listUserInvitations, deleteInvitationDraft, deletePublishedInvitation }
 import { MAX_ACTIVE_DRAFTS } from "@/lib/invitationPolicy";
 import { asInvitationDate } from "@/lib/invitationExpiry";
 import { useToast } from "@/components/ui/ToastProvider";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import MomentiaLoader from "@/components/ui/MomentiaLoader";
 
 const FILTERS = [{ id: "all", label: "All" }, { id: "draft", label: "Drafts" }];
 
@@ -57,16 +59,16 @@ export default function MyInvitations() {
     } finally { setDeleting(false); }
   }
 
-  if (state.status === "loading") return <p className="mt-10 text-sm text-muted-foreground" role="status">Loading your invitations...</p>;
+  if (state.status === "loading") return <MomentiaLoader inline message="Preparing your invitations" />;
   if (state.status === "error") return <div className="mt-10 rounded-3xl border border-border bg-white px-6 py-12 text-center"><p className="text-sm text-muted-foreground" role="alert">{state.error}</p><button type="button" onClick={loadInvitations} className="mt-5 min-h-11 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white">Try again</button></div>;
 
-  return <>
+  return <div className="my-invitations-browser">
     <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
       <div className="flex gap-1" role="tablist" aria-label="Invitation filters">{FILTERS.concat(hasPublished ? [{ id: "published", label: "Published" }] : []).map((item) => <button key={item.id} type="button" role="tab" aria-selected={activeFilter === item.id} onClick={() => setFilter(item.id)} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${activeFilter === item.id ? "bg-primary text-white" : "text-muted-foreground hover:bg-blush-soft hover:text-primary"}`}>{item.label}</button>)}</div>
       <p className="text-xs font-semibold text-muted-foreground">{drafts.length} of {draftLimit} drafts</p>
     </div>
     {drafts.length >= draftLimit ? <p className="mt-4 rounded-2xl bg-blush-soft px-4 py-3 text-sm leading-6 text-primary-deep">You&apos;ve reached the {draftLimit}-draft limit. Continue an existing invitation or delete one to start another.</p> : null}
-    {!visibleInvitations.length ? <div className="mt-8 rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center"><p className="font-serif text-3xl text-foreground">Your invitations will appear here.</p><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">Create one from a design you love and come back anytime to continue editing.</p><Link href="/invitations" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white">Browse invitations</Link></div> : <div className="mt-6 grid gap-5 lg:grid-cols-2">{visibleInvitations.map((invitation) => <InvitationCard key={invitation.id} invitation={invitation} template={getTemplateById(invitation.templateId)} onDelete={setPendingDelete} publicUrl={invitation.slug ? `/i/${invitation.slug}` : null} />)}</div>}
-    {pendingDelete ? <div className="fixed inset-0 z-[80] grid place-items-center bg-primary/30 px-5" role="presentation"><section role="dialog" aria-modal="true" aria-labelledby="delete-draft-title" className="w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_20px_60px_rgba(108,28,55,.22)]"><h2 id="delete-draft-title" className="font-serif text-3xl text-foreground">{pendingDelete.published ? "Delete this invitation?" : "Delete this draft?"}</h2><p className="mt-4 text-sm leading-6 text-muted-foreground">&ldquo;{pendingDelete.title}&rdquo;</p><p className="mt-2 text-sm leading-6 text-muted-foreground">{pendingDelete.published ? "This permanently removes the public invitation and its link. Guests will no longer be able to view it." : "This permanently removes this unpublished invitation draft."}</p><div className="mt-7 flex justify-end gap-2"><button type="button" onClick={() => setPendingDelete(null)} disabled={deleting} className="min-h-11 rounded-xl px-4 py-3 text-sm font-bold text-muted-foreground">Cancel</button><button type="button" onClick={confirmDelete} disabled={deleting} className="min-h-11 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{deleting ? "Deleting..." : pendingDelete.published ? "Delete invitation" : "Delete draft"}</button></div></section></div> : null}
-  </>;
+    {!visibleInvitations.length ? <section className="my-invitations-empty"><div className="my-invitations-empty-mark" aria-hidden="true">M</div><div><p>START A NEW STORY</p><h2>Your invitations will live here.</h2><span>Choose a design, make it yours, and return whenever you need to edit or share.</span></div><Link href="/invitations">Browse templates</Link></section> : <div className="mt-6 grid gap-5 lg:grid-cols-2">{visibleInvitations.map((invitation) => <InvitationCard key={invitation.id} invitation={invitation} template={getTemplateById(invitation.templateId)} onDelete={setPendingDelete} publicUrl={invitation.slug ? `/i/${invitation.slug}` : null} />)}</div>}
+    <ConfirmDialog open={Boolean(pendingDelete)} tone="danger" title={pendingDelete?.published ? "Delete this invitation?" : "Delete this draft?"} message={pendingDelete ? `“${pendingDelete.title}” will be permanently removed. ${pendingDelete.published ? "Its public link will stop working for guests." : "This draft cannot be recovered."}` : ""} confirmLabel={pendingDelete?.published ? "Delete invitation" : "Delete draft"} busy={deleting} onConfirm={confirmDelete} onClose={() => setPendingDelete(null)} />
+  </div>;
 }

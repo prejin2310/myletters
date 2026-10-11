@@ -2,18 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Container from "@/components/ui/Container";
 import InitialsAvatar from "@/components/ui/InitialsAvatar";
 import { useAuth } from "@/components/auth/AuthProvider";
 import AccountPopover from "@/components/layout/AccountPopover";
 import { activeTemplates, eventCategories } from "@/invitation-templates/catalog";
 import { siteConfig } from "@/config/site";
-import { ArrowUpRight, CircleHelp, LayoutTemplate, Menu, Palette, Search, X } from "lucide-react";
+import { ArrowUpRight, LogOut, Menu, Search, UserRound, X } from "lucide-react";
 
 
-function SearchPanel({ open, onClose }) {
-  const [query, setQuery] = useState("");
+function SearchPanel({ open, onClose, query, setQuery }) {
   const inputRef = useRef(null);
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -21,7 +20,7 @@ function SearchPanel({ open, onClose }) {
     return activeTemplates.filter((template) => [template.name, template.category, template.style, ...(template.features || [])].join(" ").toLowerCase().includes(normalized));
   }, [query]);
 
-  useEffect(() => { if (open) { setQuery(""); globalThis.setTimeout(() => inputRef.current?.focus(), 0); } }, [open]);
+  useEffect(() => { if (open) globalThis.setTimeout(() => inputRef.current?.focus(), 0); }, [open]);
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => { if (event.key === "Escape") onClose(); };
@@ -45,9 +44,11 @@ function SearchPanel({ open, onClose }) {
 export default function Navbar({ overlapHero = false }) {
   const { user, profile, authReady, signOut } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [accountOpen, setAccountOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const anchorRef = useRef(null);
   const toggleSearch = () => { setSearchOpen((current) => !current); setAccountOpen(false); setMenuOpen(false); };
   const toggleAccount = () => { setAccountOpen((current) => !current); setSearchOpen(false); setMenuOpen(false); };
@@ -57,21 +58,29 @@ export default function Navbar({ overlapHero = false }) {
     setMenuOpen(false);
     router.replace("/");
   }
-  const avatar = !authReady ? <span className="h-10 w-10 rounded-full bg-white/80" aria-hidden="true" /> : user ? <button ref={anchorRef} type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full p-0.5 transition hover:bg-blush-soft" aria-expanded={accountOpen} aria-haspopup="dialog" aria-label="Open account menu" onClick={toggleAccount}><InitialsAvatar user={user} profile={profile} size="sm" /></button> : <Link href="/login" className="nav-guest-avatar" aria-label="Sign in">ML</Link>;
+  const avatar = !authReady ? <span className="h-10 w-10 rounded-full bg-white/80" aria-hidden="true" /> : user ? <button ref={anchorRef} type="button" className="nav-avatar-button" aria-expanded={accountOpen} aria-haspopup="dialog" aria-label="Open account menu" onClick={toggleAccount}><InitialsAvatar user={user} profile={profile} size="sm" /></button> : null;
 
   return (
     <header className={`platform-navbar ${overlapHero ? "platform-navbar--overlap" : ""}`}>
       <Container className="nav-shell px-0">
         <div className="nav-inner relative grid items-center gap-3 px-3 sm:px-5">
-          <Link href="/" className="brand shrink-0 font-display text-2xl font-semibold tracking-[-.05em]" aria-label={`${siteConfig.name} home`}><span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span><span>{siteConfig.name}</span></Link>
-          <nav className="nav-pills hidden items-center justify-center gap-2 min-[1100px]:flex" aria-label="Main navigation"><Link href="/invitations"><span className="nav-pill-icon"><LayoutTemplate size={17} /></span>Templates</Link><Link href="/#how-it-works-title"><span className="nav-pill-icon"><CircleHelp size={17} /></span>How it works</Link><Link href="/custom-design"><span className="nav-pill-icon"><Palette size={17} /></span>Custom design</Link></nav>
+          <Link href="/" className="brand shrink-0" aria-label={`${siteConfig.name} home`}><span className="brand-mark" aria-hidden="true"><svg viewBox="3 3 26 26" fill="none"><path d="M5 26V6l11 12L27 6v20" stroke="currentColor" strokeWidth="4" strokeLinecap="square" strokeLinejoin="miter" /></svg></span><span className="brand-name">{siteConfig.name}</span></Link>
+          <nav className="nav-pills hidden items-stretch min-[1100px]:flex" aria-label="Main navigation">
+            <Link href="/" className={pathname === "/" ? "is-current" : ""}>Home</Link>
+            <Link href="/invitations" className={pathname === "/invitations" ? "is-current" : ""}>Templates</Link>
+            <Link href="/#how-it-works-title">The process</Link>
+            <Link href="/custom-design">Custom design</Link>
+          </nav>
           <div className="nav-actions flex items-center justify-end gap-1">
-            <div><button type="button" onClick={toggleSearch} className="platform-search-button grid min-h-11 min-w-11 place-items-center rounded-full" aria-label="Search invitations" aria-expanded={searchOpen}><Search size={19} /></button></div>
+            <button type="button" onClick={toggleSearch} className="nav-search-icon hidden min-[1100px]:grid" aria-label="Search invitations" aria-expanded={searchOpen}><Search size={19} /></button>
+            <div><button type="button" onClick={toggleSearch} className="platform-search-button grid min-h-11 min-w-11 place-items-center rounded-full min-[1100px]:hidden" aria-label="Search invitations" aria-expanded={searchOpen}><Search size={19} /></button></div>
             <div className="hidden items-center min-[1100px]:flex">{avatar}</div>
+            {user ? <Link href="/my-invitations" className="nav-create hidden min-[1100px]:inline-flex">My invitations</Link> : <Link href="/login" className="nav-create hidden min-[1100px]:inline-flex">Login now</Link>}
+            {!user && authReady ? <Link href="/login" className="nav-mobile-login min-[1100px]:hidden">Login</Link> : null}
             <button type="button" onClick={toggleMenu} className="grid min-h-11 min-w-11 place-items-center rounded-full text-primary hover:bg-blush-soft min-[1100px]:hidden" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
-          <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
-          {menuOpen ? <nav id="mobile-navigation" className="platform-mobile-nav absolute inset-x-0 top-[calc(100%+.5rem)] grid gap-1 p-3 shadow-sm min-[1100px]:hidden" aria-label="Mobile navigation"><Link href="/invitations" onClick={() => setMenuOpen(false)}>Browse templates <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/#how-it-works-title" onClick={() => setMenuOpen(false)}>How it works <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/custom-design" onClick={() => setMenuOpen(false)}>Custom design <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/my-invitations" onClick={() => setMenuOpen(false)}>My invitations <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>{user ? <><Link href="/account" onClick={() => setMenuOpen(false)} className="mobile-profile-button">Profile <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><button type="button" onClick={handleMobileLogout} className="mobile-profile-button w-full text-left">Log out</button></> : <Link href="/login" onClick={() => setMenuOpen(false)} className="mobile-profile-button">Sign in <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>}</nav> : null}
+          <SearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} query={searchQuery} setQuery={setSearchQuery} />
+          {menuOpen ? <nav id="mobile-navigation" className="platform-mobile-nav absolute inset-x-0 top-[calc(100%+.5rem)] grid gap-1 p-3 shadow-sm min-[1100px]:hidden" aria-label="Mobile navigation"><Link href="/invitations" onClick={() => setMenuOpen(false)}>Browse templates <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/#how-it-works-title" onClick={() => setMenuOpen(false)}>The process <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/custom-design" onClick={() => setMenuOpen(false)}>Custom design <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><Link href="/my-invitations" onClick={() => setMenuOpen(false)}>My invitations <span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link>{user ? <div className="mobile-account-actions"><Link href="/account" onClick={() => setMenuOpen(false)} className="mobile-profile-button"><span className="mobile-account-icon"><UserRound size={17} /></span><span className="min-w-0 flex-1 text-left"><strong>Profile</strong><small>{profile?.name || user.displayName || "Your account"}</small></span><span className="mobile-nav-arrow"><ArrowUpRight size={17} /></span></Link><button type="button" onClick={handleMobileLogout} className="mobile-logout-button"><LogOut size={17} />Log out</button></div> : null}</nav> : null}
           <AccountPopover open={accountOpen} onClose={() => setAccountOpen(false)} anchorRef={anchorRef} />
         </div>
       </Container>

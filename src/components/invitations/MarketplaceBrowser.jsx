@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import TemplateCard from "@/components/shared/TemplateCard";
 import Button from "@/components/ui/Button";
-import { Baby, CakeSlice, ChevronDown, Cross, Grid2X2, Heart, House, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import PopoverSurface from "@/components/ui/PopoverSurface";
+import { Baby, CakeSlice, ChevronDown, ChevronRight, Cross, Grid2X2, Heart, House, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 
-const pageSize = 8;
+const pageSize = 6;
 const categoryIcons = { all: Grid2X2, wedding: Heart, engagement: Sparkles, birthday: CakeSlice, "baby-shower": Baby, housewarming: House, baptism: Cross };
 
 function eventSlug(eventType) {
@@ -68,6 +69,8 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
         />
       </label>
 
+      <div className="marketplace-category-wrap">
+      <p className="marketplace-category-title">Categories</p>
       <nav aria-label="Browse invitations by occasion" className="marketplace-categories">
         {categories.map((item) => {
           const active = category === item.slug;
@@ -86,7 +89,8 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
             </button>
           );
         })}
-      </nav>
+      </nav><span className="marketplace-category-swipe" aria-hidden="true"><ChevronRight /><ChevronRight /></span>
+      </div>
 
       <div className="marketplace-toolbar">
         <p>{filteredTemplates.length} {filteredTemplates.length === 1 ? "invitation" : "invitations"}</p>
@@ -94,13 +98,13 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
           <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)} className="marketplace-filter-button">
             <SlidersHorizontal size={16} aria-hidden="true" /> {filterLabel}
           </button>
-          <div className="marketplace-sort-wrap"><button type="button" onClick={() => setSortOpen((open) => !open)} className="marketplace-sort" aria-expanded={sortOpen}>{sort === "newest" ? "Newest" : "Popular"}<ChevronDown size={15} aria-hidden="true" /></button>{sortOpen ? <div className="marketplace-sort-menu"><button type="button" onClick={() => { updateFilter(() => setSort("newest")); setSortOpen(false); }} className={sort === "newest" ? "is-active" : ""}>Newest</button><button type="button" onClick={() => { updateFilter(() => setSort("popular")); setSortOpen(false); }} className={sort === "popular" ? "is-active" : ""}>Popular</button></div> : null}</div>
+          <div className="marketplace-sort-wrap"><button type="button" onClick={() => setSortOpen((open) => !open)} className="marketplace-sort" aria-expanded={sortOpen}>{sort === "newest" ? "Newest" : "Popular"}<ChevronDown size={15} aria-hidden="true" /></button>{sortOpen ? <PopoverSurface className="marketplace-sort-menu"><button type="button" onClick={() => { updateFilter(() => setSort("newest")); setSortOpen(false); }} className={sort === "newest" ? "is-active" : ""}>Newest</button><button type="button" onClick={() => { updateFilter(() => setSort("popular")); setSortOpen(false); }} className={sort === "popular" ? "is-active" : ""}>Popular</button></PopoverSurface> : null}</div>
         </div>
 
         {filtersOpen ? (
           <>
             <button type="button" aria-label="Close filters" className="fixed inset-0 z-40 cursor-default bg-foreground/20 sm:bg-transparent" onClick={() => setFiltersOpen(false)} />
-            <section role="dialog" aria-modal="true" aria-label="Filter invitation templates" className="fixed inset-x-0 bottom-0 z-50 rounded-t-lg bg-warm-white p-5 shadow-[0_-18px_50px_rgba(33,29,29,0.16)] sm:absolute sm:inset-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-72 sm:rounded-lg sm:border sm:border-border sm:shadow-[0_16px_40px_rgba(33,29,29,0.14)]">
+            <PopoverSurface as="section" role="dialog" aria-modal="true" aria-label="Filter invitation templates" className="marketplace-filter-panel fixed inset-x-0 bottom-0 z-50 p-5 sm:absolute sm:inset-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-72">
               <div className="flex items-center justify-between gap-4">
                 <p className="font-display text-3xl font-semibold leading-none text-foreground">Style</p>
                 <button type="button" onClick={() => setFiltersOpen(false)} className="min-h-10 px-2 text-sm font-semibold text-muted-foreground hover:text-primary">Done</button>
@@ -110,7 +114,7 @@ export default function MarketplaceBrowser({ templates, categories, styles }) {
                 {styles.map((item) => <button key={item} type="button" onClick={() => updateFilter(() => setStyle(item))} className={`min-h-11 rounded-md border px-3 text-sm font-semibold ${style === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"}`}>{item}</button>)}
               </div>
               {style !== "all" ? <button type="button" onClick={clearStyle} className="mt-5 min-h-10 text-sm font-semibold text-primary hover:underline">Clear style filter</button> : null}
-            </section>
+            </PopoverSurface>
           </>
         ) : null}
       </div>

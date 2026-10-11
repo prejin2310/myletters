@@ -7,52 +7,21 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { getUserFacingError, normalizeIndianPhone } from "@/lib/userErrors";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/components/ui/ToastProvider";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 
 function safeReturnTo(value) { return value && value.startsWith("/") && !value.startsWith("//") ? value : "/"; }
-
-function Spinner() {
-  return <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle className="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" /><path className="opacity-90" d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
-}
+function Spinner() { return <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle className="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" /><path className="opacity-90" d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>; }
+function GoogleIcon() { return <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.23c0-.71-.06-1.39-.2-2.05H12v3.88h5.24a4.48 4.48 0 0 1-1.94 2.94v2.44h3.14c1.84-1.7 2.91-4.2 2.91-7.21Z" /><path fill="#34A853" d="M6.51 13.69A5.86 5.86 0 0 1 6.2 12c0-.59.11-1.16.31-1.69V7.79H3.27A9.74 9.74 0 0 0 2.23 12c0 1.57.38 3.05 1.04 4.21l3.24-2.52Z" /><path fill="#FBBC05" d="M6.51 10.31A5.5 5.5 0 0 1 12 6.28c1.43 0 2.71.49 3.72 1.45l2.79-2.79C16.84 3.37 14.63 2.4 12 2.4a9.75 9.75 0 0 0-8.73 5.39l3.24 2.52Z" /><path fill="#EA4335" d="M12 21.6c2.63 0 4.84-.87 6.46-2.36l-3.14-2.44c-.87.58-1.98.92-3.32.92-2.55 0-4.71-1.72-5.49-4.03l-3.24 2.52A9.75 9.75 0 0 0 12 21.6Z" /></svg>; }
 
 export default function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { signInWithGoogle, sendPhoneCode, confirmPhoneCode } = useAuth();
-  const toast = useToast();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [confirmation, setConfirmation] = useState(null);
-  const verifier = useRef(null);
-  useEffect(() => () => { verifier.current?.clear(); }, []);
-  const returnTo = safeReturnTo(searchParams.get("returnTo"));
-
-  async function handleGoogleSignIn() {
-    setBusy(true); setError("");
-    try { const result = await signInWithGoogle(); router.replace(result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); }
-    catch (signInError) { const message = getUserFacingError(signInError, "sign-in"); setError(message); toast.error(message, "Sign-in unavailable"); setBusy(false); }
-  }
-
-  async function handleSendCode() {
-    const normalized = normalizeIndianPhone(phone);
-    if (!normalized) { setError("Enter a valid 10-digit mobile number."); return; }
-    setBusy(true); setError("");
-    try {
-      verifier.current?.clear();
-      verifier.current = new RecaptchaVerifier(auth, "login-phone-recaptcha", { size: "invisible", callback: () => {} });
-      await verifier.current.render();
-      setConfirmation(await sendPhoneCode(normalized, verifier.current));
-    } catch (phoneError) { verifier.current?.clear(); verifier.current = null; setError(getUserFacingError(phoneError, "sign-in")); }
-    finally { setBusy(false); }
-  }
-
-  async function handleVerifyCode() {
-    if (code.length !== 6 || !confirmation) { setError("Enter the 6-digit verification code."); return; }
-    setBusy(true); setError("");
-    try { const result = await confirmPhoneCode(confirmation, code); verifier.current?.clear(); router.replace(result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); }
-    catch (phoneError) { setError(getUserFacingError(phoneError, "sign-in")); setBusy(false); }
-  }
-
-  return <><button type="button" onClick={handleGoogleSignIn} disabled={busy} aria-busy={busy} className="flex min-h-13 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">{busy ? <><Spinner />Connecting securely...</> : <><span className="grid h-7 w-7 place-items-center rounded-full bg-white font-extrabold text-[#4285f4]">G</span>Continue with Google</>}</button><div className="my-6 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>{confirmation ? <><input className="min-h-12 w-full rounded-xl border border-input px-4 text-center text-lg tracking-[.4em]" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" /><button type="button" onClick={handleVerifyCode} disabled={busy} aria-busy={busy} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary px-5 text-sm font-bold text-primary disabled:opacity-60">{busy && <Spinner />}{busy ? "Verifying..." : "Verify & continue"}</button></> : <><div className="flex gap-2"><span className="grid w-16 shrink-0 place-items-center rounded-xl border border-input bg-blush-soft text-sm text-primary">+91</span><input className="min-h-12 w-full rounded-xl border border-input px-4 text-sm" value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} inputMode="numeric" autoComplete="tel" placeholder="98765 43210" /></div><button type="button" onClick={handleSendCode} disabled={busy} aria-busy={busy} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary px-5 text-sm font-bold text-primary disabled:opacity-60">{busy && <Spinner />}{busy ? "Sending code..." : "Continue with phone"}</button></>}<div id="login-phone-recaptcha" />{error ? <p className="mt-3 text-xs leading-5 text-red-700" role="alert">{error}</p> : null}</>;
+  const router = useRouter(); const searchParams = useSearchParams(); const { signInWithGoogle, sendPhoneCode, confirmPhoneCode } = useAuth(); const toast = useToast();
+  const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [phone, setPhone] = useState(""); const [code, setCode] = useState(""); const [confirmation, setConfirmation] = useState(null); const verifier = useRef(null); const returnTo = safeReturnTo(searchParams.get("returnTo"));
+  const clearVerifier = () => { verifier.current?.clear(); verifier.current = null; };
+  useEffect(() => () => clearVerifier(), []);
+  const finish = (result) => { router.replace(result.profileComplete ? returnTo : `/onboarding?returnTo=${encodeURIComponent(returnTo)}`); router.refresh(); };
+  async function google() { setBusy(true); setError(""); try { finish(await signInWithGoogle()); } catch (e) { const message = getUserFacingError(e, "sign-in"); setError(message); toast.error(message, "Sign-in unavailable"); setBusy(false); } }
+  async function send() { const normalized = normalizeIndianPhone(phone); if (!normalized) { setError("Enter a valid 10-digit Indian mobile number."); return; } setBusy(true); setError(""); try { clearVerifier(); if (!auth) throw new Error("Firebase is not configured yet."); verifier.current = new RecaptchaVerifier(auth, "login-phone-recaptcha", { size: "invisible" }); await verifier.current.render(); setConfirmation(await sendPhoneCode(normalized, verifier.current)); setCode(""); } catch (e) { console.error("Phone OTP request failed:", e); clearVerifier(); const message = getUserFacingError(e, "sign-in"); setError(message); toast.error(message, "Could not send code"); } finally { setBusy(false); } }
+  async function verify() { if (code.length !== 6 || !confirmation) { setError("Enter the 6-digit verification code."); return; } setBusy(true); setError(""); try { const result = await confirmPhoneCode(confirmation, code); clearVerifier(); finish(result); } catch (e) { console.error("Phone OTP verification failed:", e); const message = getUserFacingError(e, "sign-in"); setError(message); toast.error(message, "Could not verify code"); setBusy(false); } }
+  const input = "min-h-12 w-full border border-[#d9d3d2] bg-white px-4 text-sm text-[#272126] outline-none transition placeholder:text-[#9a9294] focus:border-primary focus:ring-4 focus:ring-primary/10";
+  return <>{confirmation ? <><div className="border-y border-[#e1dcda] py-5"><p className="font-mono text-[10px] font-bold uppercase tracking-[.16em] text-primary">Code sent to +91 ending {phone.slice(-4)}</p><label className="mt-3 block text-sm font-semibold text-[#3b3438]">Verification code<input className={`${input} mt-2 text-center text-lg tracking-[.42em]`} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus placeholder="------" /></label><button type="button" onClick={verify} disabled={busy} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 bg-primary px-5 font-mono text-xs font-bold uppercase tracking-[.12em] text-white hover:bg-primary-hover disabled:opacity-60">{busy && <Spinner />}{busy ? "Verifying" : "Verify and continue"}</button></div><div className="mt-4 flex justify-between text-xs font-semibold"><button type="button" onClick={send} disabled={busy} className="text-primary disabled:opacity-50">Resend code</button><button type="button" onClick={() => { clearVerifier(); setConfirmation(null); setCode(""); setError(""); }} disabled={busy} className="text-[#746d70] disabled:opacity-50">Change number</button></div></> : <><button type="button" onClick={google} disabled={busy} className="flex min-h-12 w-full items-center gap-3 border border-[#d9d3d2] bg-white px-4 text-left text-sm font-semibold text-[#272126] hover:border-primary hover:bg-[#fcf7f8] disabled:opacity-60"><GoogleIcon /><span className="flex-1">{busy ? "Connecting securely..." : "Continue with Google"}</span><span className="text-lg text-primary">&rarr;</span></button><div className="my-6 flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[.16em] text-[#8b8385]"><span className="h-px flex-1 bg-[#ddd8d6]" />or continue with phone<span className="h-px flex-1 bg-[#ddd8d6]" /></div><label className="block text-sm font-semibold text-[#3b3438]">Mobile number<div className="mt-2 flex gap-2"><span className="grid w-16 shrink-0 place-items-center border border-[#d9d3d2] bg-[#f4edef] font-mono text-xs font-bold text-primary">+91</span><input className={input} value={phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "").slice(0, 10)); setError(""); }} inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" /></div></label><button type="button" onClick={send} disabled={busy} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 border border-primary px-5 font-mono text-xs font-bold uppercase tracking-[.12em] text-primary hover:bg-primary hover:text-white disabled:opacity-60">{busy && <Spinner />}{busy ? "Sending code" : "Send verification code"}</button></>}<div id="login-phone-recaptcha" />{error ? <ErrorMessage error={error} title="Sign-in needs attention" className="mt-4" /> : null}</>;
 }

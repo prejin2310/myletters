@@ -1,6 +1,7 @@
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import MomentiaLoader from "@/components/ui/MomentiaLoader";
 import { siteConfig } from "@/config/site";
 import Script from "next/script";
 
@@ -12,7 +13,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body><Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="afterInteractive" /><ToastProvider><AuthProvider>{children}</AuthProvider></ToastProvider></body>
+      <body><Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="afterInteractive" /><MomentiaLoader /><ToastProvider><AuthProvider>{children}</AuthProvider></ToastProvider></body>
     </html>
   );
 }

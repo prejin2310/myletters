@@ -1,5 +1,12 @@
+import Link from "next/link";
+import { Baby, CakeSlice, ChevronRight, Cross, Gem, Home, Sparkles, UsersRound } from "lucide-react";
 import Container from "@/components/ui/Container";
-import { Share2, Zap, Smartphone, Heart } from "lucide-react";
-const features = [[Zap, "Create in minutes", "Choose a design and add your details."], [Heart, "Make it personal", "Add photos, music and your own story."], [Smartphone, "Preview everything", "See the invitation before you publish."], [Share2, "Share one link", "Send it easily to family and friends."]];
+import SectionReveal from "@/components/home/SectionReveal";
+import { eventCategories } from "@/invitation-templates/catalog";
 
-export default function HomeFeatureStrip() { return <section className="relative z-20 feature-wrap" aria-label="Invitation benefits"><Container className="feature-strip"><div className="grid grid-cols-2 lg:grid-cols-4">{features.map(([Icon, title, note]) => <div key={title} className="feature-item"><Icon aria-hidden="true" /><div><h2>{title}</h2><span>{note}</span></div></div>)}</div></Container></section>; }
+const categoryIcons = { wedding: UsersRound, engagement: Gem, birthday: CakeSlice, "baby-shower": Baby, housewarming: Home, baptism: Cross };
+
+export default function HomeFeatureStrip() {
+  const categories = eventCategories.filter((category) => category.slug !== "all");
+  return <SectionReveal as="section" className="category-rail" aria-label="Choose an occasion"><Container><div className="category-rail-heading"><p className="section-numbered-label">01 / Choose an occasion</p><Link href="/invitations">View all templates</Link></div><nav className="category-rail-list" aria-label="Invitation categories">{categories.map((category, index) => { const Icon = categoryIcons[category.slug] || Sparkles; return <Link key={category.slug} href={category.href} className="category-rail-card" style={{ "--reveal-delay": `${index * 80}ms` }}><span><Icon size={19} /></span><strong>{category.name}</strong><small>Explore designs</small></Link>; })}</nav><span className="category-rail-swipe-hint" aria-hidden="true"><ChevronRight /><ChevronRight /></span></Container></SectionReveal>;
+}

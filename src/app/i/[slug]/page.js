@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getFirebaseAdminFirestore } from "@/lib/server/firebaseAdmin";
 import { collectMediaPaths } from "@/lib/server/publicationService";
-import { getSupabaseServerClient, getInvitationMediaBucket } from "@/lib/server/supabaseServer";
+import { getSupabaseServerClient, getInvitationMediaBucket, getAudioLibraryBucket } from "@/lib/server/supabaseServer";
 import TemplateRenderer from "@/invitation-templates/TemplateRenderer";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -13,6 +13,10 @@ async function withGuestMedia(value, slug) {
   if (next.path && next.mimeType === "image/webp") {
     const { data } = await getSupabaseServerClient().storage.from(getInvitationMediaBucket()).createSignedUrl(next.path, 900);
     if (data?.signedUrl) next.src = data.signedUrl;
+  }
+  if (next.path && next.mimeType === "audio/mpeg") {
+    const { data } = await getSupabaseServerClient().storage.from(getAudioLibraryBucket()).createSignedUrl(next.path, 900);
+    if (data?.signedUrl) next.url = data.signedUrl;
   }
   return next;
 }

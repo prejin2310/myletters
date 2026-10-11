@@ -22,3 +22,7 @@ export function getSupabaseServerClient() {
 export function getInvitationMediaBucket() {
   return process.env.SUPABASE_INVITATION_MEDIA_BUCKET || "invitation-media";
 }
+
+export function getAudioLibraryBucket() {
+  return process.env.SUPABASE_AUDIO_LIBRARY_BUCKET || getInvitationMediaBucket();
+}

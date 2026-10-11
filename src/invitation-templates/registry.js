@@ -1,9 +1,3 @@
-import KeralaHeritage from "./kerala-heritage/KeralaHeritage";
-import keralaHeritageDefaultData from "./kerala-heritage/defaultData";
-import keralaHeritageEditorConfig from "./kerala-heritage/editorConfig";
-import BotanicalWatercolor from "./botanical-watercolor/BotanicalWatercolor";
-import botanicalWatercolorDefaultData from "./botanical-watercolor/defaultData";
-import botanicalWatercolorEditorConfig from "./botanical-watercolor/editorConfig";
 import LotusSacred from "./lotus-sacred/LotusSacred";
 import lotusSacredDefaultData from "./lotus-sacred/defaultData";
 import lotusSacredEditorConfig from "./lotus-sacred/editorConfig";
@@ -19,8 +13,20 @@ import watercolorBloomEditorConfig from "./watercolor-bloom/editorConfig";
 import GoldenBloom from "./golden-bloom/GoldenBloom";
 import goldenBloomDefaultData from "./golden-bloom/defaultData";
 import goldenBloomEditorConfig from "./golden-bloom/editorConfig";
+import NavyBotanical from "./navy-botanical/NavyBotanical";
+import navyBotanicalDefaultData from "./navy-botanical/defaultData";
+import navyBotanicalEditorConfig from "./navy-botanical/editorConfig";
+import { assertTemplateRegistry } from "./manifest.mjs";
 
 export const invitationTemplateRegistry = {
+  "navy-botanical": {
+    component: NavyBotanical,
+    defaultData: navyBotanicalDefaultData,
+    editorConfig: navyBotanicalEditorConfig,
+    allowedFonts: { english: ["dm-serif", "playfair", "lora"] },
+    draftExpiryDays: 10,
+    getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
+  },
   "golden-bloom": {
     component: GoldenBloom,
     defaultData: goldenBloomDefaultData,
@@ -45,22 +51,6 @@ export const invitationTemplateRegistry = {
     draftExpiryDays: 10,
     getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
   },
-  "kerala-heritage": {
-    component: KeralaHeritage,
-    defaultData: keralaHeritageDefaultData,
-    editorConfig: keralaHeritageEditorConfig,
-    allowedFonts: { english: ["cormorant", "lora", "manrope"], malayalam: ["noto-serif-malayalam", "manjari"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
-    draftExpiryDays: 10,
-    getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
-  },
-  "botanical-watercolor": {
-    component: BotanicalWatercolor,
-    defaultData: botanicalWatercolorDefaultData,
-    editorConfig: botanicalWatercolorEditorConfig,
-    allowedFonts: { english: ["cormorant", "playfair", "lora"], malayalam: ["noto-serif-malayalam", "noto-sans-malayalam"], tamil: ["noto-serif-tamil", "noto-sans-tamil"] },
-    draftExpiryDays: 10,
-    getDisplayTitle: (content = {}) => [content.couple?.primary, content.couple?.secondary].filter(Boolean).join(" & ")
-  },
   "lotus-sacred": {
     component: LotusSacred,
     defaultData: lotusSacredDefaultData,
@@ -78,6 +68,8 @@ export const invitationTemplateRegistry = {
     getDisplayTitle: (content = {}) => [content.couple?.groomName, content.couple?.brideName].filter(Boolean).join(" & ")
   },
 };
+
+assertTemplateRegistry(invitationTemplateRegistry);
 
 export function getInvitationTemplate(templateId) {
   return invitationTemplateRegistry[templateId] ?? null;

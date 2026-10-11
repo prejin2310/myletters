@@ -18,5 +18,9 @@ export default async function FeaturedInvitations() {
       }).filter(Boolean);
     }
   } catch { templates = activeTemplates; }
-  return <section id="featured-invitations" className="collection-section"><Container><div className="section-heading"><div><p className="eyebrow">The collection</p><h2>Find a design that<br /><em>feels like you.</em></h2></div><Link href="/invitations" className="text-link">View all invitations <span aria-hidden="true">↗</span></Link></div><div className="collection-grid">{templates.filter((template) => template.featured !== false).slice(0, 10).map((template) => <TemplateCard key={template.id} template={template} />)}</div></Container></section>;
+  // Catalog records may have no featured selection yet. Keep the product
+  // grid useful by falling back to every available template in that case.
+  const featured = templates.filter((template) => template.featured === true);
+  const shown = (featured.length ? featured : templates).slice(0, 10);
+  return <section id="featured-invitations" className="collection-section"><Container><div className="section-heading"><div><p className="eyebrow">The collection</p><h2>Find a design that<br /><em>feels like you.</em></h2></div><Link href="/invitations" className="text-link">View all invitations <span aria-hidden="true">↗</span></Link></div><div className="collection-grid">{shown.map((template) => <TemplateCard key={template.id} template={template} />)}</div></Container></section>;
 }

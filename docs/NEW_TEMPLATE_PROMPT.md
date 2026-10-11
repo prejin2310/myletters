@@ -733,7 +733,7 @@ registry.js
 Example concept:
 
 export const templateRegistry = {
-  "kerala-heritage": KeralaHeritage,
+  "golden-bloom": GoldenBloom,
   "christian-ivory": ChristianIvory
 };
 

@@ -109,9 +109,11 @@ export async function GET(request) {
     const { searchParams } = new globalThis.URL(request.url);
     const invitationId = searchParams.get("invitationId") || "";
     const path = searchParams.get("path") || "";
-    await requireInvitationOwner(invitationId, decoded.uid);
+    const invitation = await requireInvitationOwner(invitationId, decoded.uid);
+    const contains = value => value && typeof value === "object" && (value.path === path || Object.values(value).some(contains));
+    const savedSample = path.startsWith(`template-samples/${invitation.templateId}/`) && contains(invitation.content);
     const expectedPrefix = `${decoded.uid}/${invitationId}/`;
-    if (!path.startsWith(expectedPrefix) || !path.endsWith(".webp") || path.includes("..")) return errorResponse("FORBIDDEN", 403);
+    if ((!path.startsWith(expectedPrefix) && !savedSample) || !path.endsWith(".webp") || path.includes("..")) return errorResponse("FORBIDDEN", 403);
     const { data, error } = await getSupabaseServerClient().storage.from(getInvitationMediaBucket()).createSignedUrl(path, 900);
     if (error) return errorResponse("MEDIA_NOT_FOUND", 404);
     return NextResponse.json({ url: data.signedUrl });

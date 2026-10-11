@@ -3,12 +3,10 @@ import {
   collection,
   getDoc,
   getDocs,
-  deleteDoc,
   query,
   runTransaction,
   serverTimestamp,
-  where,
-  updateDoc
+  where
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { getInvitationTemplate } from "@/invitation-templates/registry";
@@ -47,32 +45,16 @@ export async function findExistingDraft({ user, templateId }) {
   return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
 }
 
+async function draftRequest(user, method, body) {
+  const response = await globalThis.fetch('/api/invitations/drafts', { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await user.getIdToken() }, body: JSON.stringify(body) });
+  const result = await response.json();
+  if (!response.ok) { if (result.code === 'draft-limit' || result.error?.includes('draft limit')) { const error = new ActiveDraftLimitError(); error.limit = result.limit; throw error; } throw new Error(result.error || 'Unable to save invitation.'); }
+  return result;
+}
 export async function createInvitationDraft({ user, templateId }) {
-  const ownerId = requireUser(user);
-  const template = getProductionTemplate(templateId);
-  const draftId = `${ownerId}_${templateId}`;
-  const reference = doc(db, "invitations", draftId);
-  const existing = await getDoc(reference);
-  if (existing.exists()) return { id: existing.id, ...existing.data() };
-  const activeDrafts = await listInvitationDrafts({ user });
-  if (activeDrafts.length >= MAX_ACTIVE_DRAFTS) throw new ActiveDraftLimitError();
-  const draftData = {
-    ownerId,
-    templateId,
-    status: DRAFT_STATUS,
-    content: cloneDefaultData(template.defaultData),
-    theme: {},
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-    lastActiveAt: serverTimestamp()
-  };
-  const draft = await runTransaction(db, async (transaction) => {
-    const existing = await transaction.get(reference);
-    if (existing.exists()) return existing.data();
-    transaction.set(reference, draftData);
-    return draftData;
-  });
-  return { id: reference.id, ...draft };
+  requireUser(user);
+  const { id } = await draftRequest(user, 'POST', { templateId });
+  return getInvitationDraft({ user, invitationId: id });
 }
 
 export async function resolveInvitationDraft({ user, templateId }) {
@@ -107,28 +89,14 @@ export async function listUserInvitations({ user }) {
 }
 
 export async function deleteInvitationDraft({ user, invitationId }) {
-  const ownerId = requireUser(user);
-  const reference = doc(db, "invitations", invitationId);
-  const snapshot = await getDoc(reference);
-  if (!snapshot.exists() || snapshot.data().ownerId !== ownerId) {
-    throw new Error("That invitation draft is not available.");
-  }
-  await deleteDoc(reference);
+  requireUser(user);
+  await draftRequest(user, 'DELETE', { invitationId });
 }
+export async function deletePublishedInvitation({ user, invitationId }) { requireUser(user); await draftRequest(user, 'DELETE', { invitationId, confirmPublished: true }); }
 
 export async function saveInvitationDraft({ user, invitationId, content, theme }) {
-  const ownerId = requireUser(user);
-  const reference = doc(db, "invitations", invitationId);
-  const snapshot = await getDoc(reference);
-  if (!snapshot.exists() || snapshot.data().ownerId !== ownerId) {
-    throw new Error("That invitation draft is not available.");
-  }
-  await updateDoc(doc(db, "invitations", invitationId), {
-    content,
-    theme,
-    updatedAt: serverTimestamp(),
-    lastActiveAt: serverTimestamp()
-  });
+  requireUser(user);
+  await draftRequest(user, 'PATCH', { invitationId, content, theme });
 }
 
 export const invitationExtrasDefaults = {

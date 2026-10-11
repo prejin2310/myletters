@@ -1,8 +1,10 @@
 "use client";
+import { useInvitationScenes, repeatableSceneIds, RepeatableScenes } from "@/components/editor/InvitationStage";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./LotusSacred.module.css";
 import enhancements from "./LotusSacredEnhancements.module.css";
+import { canNavigateInvitation, isEditorInteractiveTarget } from "@/lib/editorInteraction";
 
 const asset = (value) => typeof value === "string" ? value : value?.src;
 const frameStyle = (value) => value?.position ? { objectPosition: `${50 + Number(value.position.x || 0)}% ${50 + Number(value.position.y || 0)}%`, transform: `scale(${Number(value.position.zoom || 1)})` } : undefined;
@@ -37,8 +39,9 @@ export default function LotusSacred({ invitation = {}, mode = "guest", onSelectR
     { id: "couplePhoto", label: "Photo" }, { id: "venue", label: "Venue" }, { id: "countdown", label: "Countdown" },
     ...(sections.showGallery !== false ? [{ id: "gallery", label: "Gallery" }] : []),
     ...(sections.showVideo === true && video.enabled !== false && video.url ? [{ id: "video", label: "Video" }] : []),
-    { id: "closing", label: "Closing" }
-  ], [sections.showGallery, sections.showVideo, video.enabled, video.url]);
+    ...repeatableSceneIds(invitation, true), { id: "closing", label: "Closing" }
+  ], [invitation.editorV4, sections.showGallery, sections.showVideo, video.enabled, video.url]);
+  useInvitationScenes(sceneItems, activeScene, setActiveScene);
 
   const navigate = (direction) => {
     if (transitionLock.current) return;
@@ -54,16 +57,16 @@ export default function LotusSacred({ invitation = {}, mode = "guest", onSelectR
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    const onWheel = (event) => { if (event.target.closest("a,button,input,textarea,video")) return; event.preventDefault(); if (Math.abs(event.deltaY) < 8) return; navigate(event.deltaY > 0 ? 1 : -1); };
-    const onKeyDown = (event) => { if (["ArrowDown", "ArrowRight"].includes(event.key)) { event.preventDefault(); navigate(1); } if (["ArrowUp", "ArrowLeft"].includes(event.key)) { event.preventDefault(); navigate(-1); } };
-    const onTouchStart = (event) => { if (event.touches.length === 1) touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; };
+    const onWheel = (event) => { if (!canNavigateInvitation(event)) return; event.preventDefault(); if (Math.abs(event.deltaY) < 8) return; navigate(event.deltaY > 0 ? 1 : -1); };
+    const onKeyDown = (event) => { if (!canNavigateInvitation(event)) return; if (["ArrowDown", "ArrowRight"].includes(event.key)) { event.preventDefault(); navigate(1); } if (["ArrowUp", "ArrowLeft"].includes(event.key)) { event.preventDefault(); navigate(-1); } };
+    const onTouchStart = (event) => { if (event.touches.length === 1 && !isEditorInteractiveTarget(event.target)) touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; };
     const onTouchEnd = (event) => { if (!touchStart.current) return; const touch = event.changedTouches[0]; const dx = touch.clientX - touchStart.current.x; const dy = touch.clientY - touchStart.current.y; touchStart.current = null; if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx) * 1.15) return; navigate(dy < 0 ? 1 : -1); };
     root.addEventListener("wheel", onWheel, { passive: false }); root.addEventListener("keydown", onKeyDown); root.addEventListener("touchstart", onTouchStart, { passive: true }); root.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => { root.removeEventListener("wheel", onWheel); root.removeEventListener("keydown", onKeyDown); root.removeEventListener("touchstart", onTouchStart); root.removeEventListener("touchend", onTouchEnd); };
   });
 
   useEffect(() => {
-    if (mode === "editor") return undefined;
+    if (mode !== "guest") return undefined;
     const body = globalThis.document?.body;
     if (!body) return undefined;
     const previous = body.style.overflow;
@@ -78,7 +81,7 @@ export default function LotusSacred({ invitation = {}, mode = "guest", onSelectR
   return <main ref={rootRef} tabIndex={0} className={`${styles.invitation} ${enhancements.root} ${editMode ? styles.editorMode : ""}`}>
     <div className={styles.world} style={{ transform: `scale(${cameraScale})`, backgroundPosition: cameraShift }} aria-hidden="true" />
     <div className={styles.atmosphere} aria-hidden="true"><div className={enhancements.rippleLayer} /></div>
-    <div className={styles.stage}>
+    <div className={styles.stage}><RepeatableScenes invitation={invitation} scene={scene} />
       {scene("opening", <div className={styles.openingCopy}><SymbolMark logo={opening.logo} className={styles.openingSymbol} /><p className={styles.kicker}>A new chapter begins</p><h1 data-preview-target="opening-heading">{opening.heading || "Wedding Invitation"}</h1><p className={styles.date} data-preview-target="event-date">{date}</p><p className={`${styles.scrollCue} ${hasNavigated ? styles.hiddenHint : ""}`}>Swipe to continue <span>↓</span></p></div>, styles.opening)}
       {scene("couple", <div className={styles.coupleCopy}><SymbolMark logo={opening.logo} /><p className={styles.kicker}>With the blessings of their families</p><h2 className={enhancements.handwritten} data-preview-target="couple-names"><span>{couple.groomName}</span><em>{couple.connector || "weds"}</em><span>{couple.brideName}</span></h2><p className={styles.date} data-preview-target="event-date">{date}</p><p className={styles.place} data-preview-target="venue-name">{venue.name}</p></div>, styles.revealScene)}
       {scene("invitation", <div className={styles.formalCopy}><SymbolMark logo={opening.logo} /><p className={styles.kicker} data-preview-target="invitation-intro">{note.intro}</p><p className={styles.family} data-preview-target="families">{note.groomFamily}</p><h2 data-preview-target="formal-names"><span>{couple.groomName}</span><em>{couple.connector || "weds"}</em><span>{couple.brideName}</span></h2><p className={styles.family} data-preview-target="families">{note.brideFamily}</p><p className={styles.message} data-preview-target="invitation-message">{note.message}</p><p className={styles.date} data-preview-target="event-date">{date} · <span data-preview-target="event-time">{time}</span></p><p className={styles.place} data-preview-target="venue-name">{venue.name}</p><p className={styles.hashtag} data-preview-target="hashtag">{note.hashtag}</p></div>, styles.formalScene)}

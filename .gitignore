@@ -138,3 +138,9 @@ credentials.json
 # Misc
 # ==================================================
 *.tgz
+# Isolated Editor V4 verification output
+.next-editor-v4/
+playwright-report/
+test-results/
+
+.next-editor-v4-test/

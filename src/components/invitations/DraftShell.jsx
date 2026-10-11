@@ -33,7 +33,8 @@ export default function DraftShell({ templateId, templateName }) {
     } catch (error) {
       console.error("Invitation draft resolution failed:", error);
       if (isDraftLimitError(error)) {
-        setState({ status: "limit", draft: null, error: `You already have ${MAX_ACTIVE_DRAFTS} active drafts. Continue editing one of your existing invitations, or delete a draft before starting a new one.` });
+        const limit = error.limit || MAX_ACTIVE_DRAFTS;
+        setState({ status: "limit", draft: null, error: `You already have ${limit} active drafts. Continue editing one of your existing invitations, or delete a draft before starting a new one.` });
         return;
       }
       const message = getDraftError(error);

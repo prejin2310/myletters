@@ -3,7 +3,7 @@ import "server-only";
 import { getFirebaseAdminFirestore } from "@/lib/server/firebaseAdmin";
 import { getInvitationTemplate } from "@/invitation-templates/registry";
 import { templates as catalogTemplates } from "@/invitation-templates/catalog";
-import { getTemplateQa } from "@/lib/server/admin/templateQa";
+
 
 function fallback(templateId) {
   const item = catalogTemplates.find((template) => template.id === templateId) || {};
@@ -33,19 +33,26 @@ export async function listTemplateMetadata({ publicOnly = false } = {}) {
   const firestore = getFirebaseAdminFirestore();
   let query = firestore.collection("templates");
   if (publicOnly) query = query.where("active", "==", true);
-  const [snapshot, ready] = await Promise.all([query.get(), publicOnly ? firestore.collection("templateQa").where("status", "==", "ready").get() : Promise.resolve(null)]);
-  const readyIds = ready ? new Set(ready.docs.map((item) => item.id)) : null;
-  const items = snapshot.docs.map((item) => serialize(item)).filter((item) => getInvitationTemplate(item.templateId) && (!readyIds || readyIds.has(item.templateId)));
-  const eligible = publicOnly ? await Promise.all(items.map(async (item) => ((await getTemplateQa(item.templateId))?.status === "ready" ? item : null))) : items;
-  return eligible.filter(Boolean).sort((a, b) => (a.sortOrder - b.sortOrder) || a.name.localeCompare(b.name));
+  const snapshot = await query.get();
+  const configured = snapshot.docs.map(serialize).filter(item => getInvitationTemplate(item.templateId));
+  // The code manifest is the source of truth for shipped templates. Metadata
+  // may be added later by admin, so do not hide a released template simply
+  // because its optional catalog document has not yet been seeded.
+  const ids = new Set(configured.map(item => item.templateId));
+  const codeFallbacks = catalogTemplates
+    .filter(item => !ids.has(item.id) && (!publicOnly || item.isActive))
+    .map(item => ({ ...fallback(item.id), active: Boolean(item.isActive), visibility: item.isActive ? "published" : "hidden" }));
+  return [...configured, ...codeFallbacks].sort((a, b) => (a.sortOrder - b.sortOrder) || a.name.localeCompare(b.name));
 }
 
 export async function getTemplateMetadata(templateId, { publicOnly = false } = {}) {
   if (!getInvitationTemplate(templateId)) return null;
   const snapshot = await getFirebaseAdminFirestore().doc(`templates/${templateId}`).get();
-  if (!snapshot.exists) return null;
+  if (!snapshot.exists) {
+    const fallbackResult = { ...fallback(templateId), active: Boolean(catalogTemplates.find(item => item.id === templateId)?.isActive), visibility: "published" };
+    return publicOnly && !fallbackResult.active ? null : fallbackResult;
+  }
   const result = serialize(snapshot);
   if (publicOnly && !result.active) return null;
-  if (publicOnly && (await getTemplateQa(templateId))?.status !== "ready") return null;
   return result;
 }

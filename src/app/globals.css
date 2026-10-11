@@ -1096,4 +1096,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .collection-section { padding-top: 3.75rem; padding-bottom: 4rem; }
   .template-card { border-radius: 1rem; }
   .template-card-image { margin: .38rem .38rem 0; border-radius: .72rem !important; }
+  /* Keep every available template discoverable on phones. */
+  .collection-grid > :nth-child(n) { display: flex; }
 }

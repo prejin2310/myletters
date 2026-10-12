@@ -30,17 +30,28 @@ export function getTemplateCapabilities(templateId) {
 }
 
 export async function listAdminTemplates({ activeOnly = true } = {}) {
-  let query = getFirebaseAdminFirestore().collection("templates");
-  if (activeOnly) query = query.where("active", "==", true);
-  const snapshot = await query.get();
-  return snapshot.docs.map((document) => serialize(document.id, document.data())).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  try {
+    let query = getFirebaseAdminFirestore().collection("templates");
+    if (activeOnly) query = query.where("active", "==", true);
+    const snapshot = await query.get();
+    return snapshot.docs.map((document) => ({ ...serialize(document.id, document.data()), firebaseAvailable: true })).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  } catch (error) {
+    console.error("Unable to load Firebase template metadata; using code catalog.", error);
+    return codeCatalog.filter((template) => !activeOnly || template.isActive).map((template) => ({ ...fallback(template.id), ...getTemplateCapabilities(template.id), firebaseAvailable: false })).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  }
 }
 
 export async function getAdminTemplate(templateId) {
-  const snapshot = await getFirebaseAdminFirestore().doc(`templates/${templateId}`).get();
-  if (!snapshot.exists) return null;
-  const template = serialize(templateId, snapshot.data());
-  return { ...template, ...getTemplateCapabilities(templateId) };
+  if (!invitationTemplateRegistry[templateId]) return null;
+  try {
+    const snapshot = await getFirebaseAdminFirestore().doc(`templates/${templateId}`).get();
+    if (!snapshot.exists) return null;
+    const template = serialize(templateId, snapshot.data());
+    return { ...template, ...getTemplateCapabilities(templateId), firebaseAvailable: true };
+  } catch (error) {
+    console.error(`Unable to load Firebase metadata for template ${templateId}; using code catalog.`, error);
+    return { ...fallback(templateId), ...getTemplateCapabilities(templateId), firebaseAvailable: false };
+  }
 }
 
 function string(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }

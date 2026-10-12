@@ -61,9 +61,14 @@ export async function listAdminAudio() {
 }
 
 export async function listAudioChoices() {
-  const snapshot = await getFirebaseAdminFirestore().collection("audioLibrary").where("active", "==", true).get();
-  const documents = snapshot.docs.filter((item) => item.data().commercialUseAllowed === true && item.data().status !== "deleted");
-  return Promise.all(documents.map(async (document) => serialize(document, await signed(document.data().path))));
+  try {
+    const snapshot = await getFirebaseAdminFirestore().collection("audioLibrary").where("active", "==", true).get();
+    const documents = snapshot.docs.filter((item) => item.data().commercialUseAllowed === true && item.data().status !== "deleted");
+    return Promise.all(documents.map(async (document) => serialize(document, await signed(document.data().path))));
+  } catch (error) {
+    console.error("Unable to load audio choices.", error);
+    return [];
+  }
 }
 
 async function upload(trackId, file) {

@@ -150,12 +150,29 @@ export async function saveTemplateSample({ templateId, input, adminUid, reset = 
 function deepMerge(base, patch) { if (Array.isArray(patch)) return clone(patch); if (!patch || typeof patch !== "object") return patch; const result = { ...(base && typeof base === "object" ? clone(base) : {}) }; for (const [key, value] of Object.entries(patch)) result[key] = value && typeof value === "object" && !Array.isArray(value) ? deepMerge(result[key], value) : clone(value); return result; }
 export async function getDemoInvitation(templateId) {
   const implementation = getInvitationTemplate(templateId); if (!implementation) return null;
-  const db = getFirebaseAdminFirestore(); const [templateSnap, sampleSnap] = await Promise.all([db.doc(`templates/${templateId}`).get(), db.doc(`${SAMPLE_COLLECTION}/${templateId}`).get()]); if (!templateSnap.exists) return null;
-  const template = templateSnap.data(); const safeSample = sampleSnap.exists ? sanitizeStoredContent(templateId, sampleSnap.data()?.content || {}) : {};
+  // A public demo has complete code defaults. Firestore supplies optional
+  // admin-managed samples, but must not make the deployed demo a 500 when a
+  // server credential or a database connection is unavailable.
+  let template = {}; let safeSample = {};
+  try {
+    const db = getFirebaseAdminFirestore();
+    const [templateSnap, sampleSnap] = await Promise.all([db.doc(`templates/${templateId}`).get(), db.doc(`${SAMPLE_COLLECTION}/${templateId}`).get()]);
+    if (templateSnap.exists) {
+      template = templateSnap.data();
+      safeSample = sampleSnap.exists ? sanitizeStoredContent(templateId, sampleSnap.data()?.content || {}) : {};
+    }
+  } catch (error) {
+    console.error(`Unable to load demo overrides for template ${templateId}; using code defaults.`, error);
+  }
   let invitation = deepMerge(implementation.defaultData, safeSample);
   const configuredTheme = template.defaultTheme || template.defaults?.theme || template.theme; if (configuredTheme && typeof configuredTheme === "object") invitation.theme = deepMerge(invitation.theme || {}, configuredTheme);
   const configuredMusic = template.defaultMusic || template.defaults?.music; if (configuredMusic && typeof configuredMusic === "object") invitation.music = deepMerge(invitation.music || {}, configuredMusic);
-  return signedContent(invitation);
+  try {
+    return await signedContent(invitation);
+  } catch (error) {
+    console.error(`Unable to sign demo media for template ${templateId}; using unsigned defaults.`, error);
+    return invitation;
+  }
 }
 
 export function getSampleDocumentStatus(templateId, snapshot) { return snapshot?.exists ? deriveSampleStatus(templateId, snapshot.data()?.content, true) : "missing"; }

@@ -15,7 +15,7 @@ export default function Footer() {
           <nav className="footer-nav" aria-label="Footer navigation">{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
           <div className="footer-social"><span>Follow along</span><SocialLinks /></div>
         </div>
-        <div className="footer-copyright"><span>© {new Date().getFullYear()} {siteConfig.name}</span><span>A product of devlpr.labs.</span></div>
+        <div className="footer-copyright"><span>© {new Date().getFullYear()} {siteConfig.name}</span><span>A product of devlpr.labs</span></div>
       </Container>
     </footer>
   );

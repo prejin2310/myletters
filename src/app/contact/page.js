@@ -1,9 +1,11 @@
 import ContactForm from "@/components/contact/ContactForm";
-import InfoPageShell from "@/components/layout/InfoPageShell";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/home/Footer";
+import Container from "@/components/ui/Container";
 
 export const metadata = { title: "Contact Us | Momentia", description: "Ask a question or tell us about a custom invitation idea." };
 
 export default async function ContactPage({ searchParams }) {
   const { topic } = await searchParams;
-  return <InfoPageShell eyebrow="Contact us" title={<>Tell us what<br /><em>you&apos;re imagining.</em></>} intro="Have a question, a custom design idea, or a privacy request? Send us a message below."><div className="contact-layout"><div><p className="eyebrow">A note to our team</p><h2>Your ideas are welcome here.</h2><p>For a custom invitation, share the occasion, the style you love, and the details you want to feel different from our existing themes.</p></div><ContactForm initialTopic={topic} /></div></InfoPageShell>;
+  return <><Navbar /><main className="contact-page"><Container><header className="contact-page-header contact-page-header--simple"><h1>Contact us</h1><p>We&apos;re here to help with your invitation, a custom design, or a privacy request.</p></header><div className="contact-page-layout contact-page-layout--simple"><ContactForm initialTopic={topic} /></div></Container></main><Footer /></>;
 }

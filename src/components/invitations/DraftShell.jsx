@@ -6,6 +6,7 @@ import { resolveInvitationDraft } from "@/lib/services/invitationService";
 import { useToast } from "@/components/ui/ToastProvider";
 import InvitationEditor from "@/components/editor/InvitationEditor";
 import { MAX_ACTIVE_DRAFTS } from "@/lib/invitationPolicy";
+import MomentiaLoader from "@/components/ui/MomentiaLoader";
 
 function getDraftError(error) {
   const code = error?.code || "";
@@ -46,7 +47,7 @@ export default function DraftShell({ templateId, templateName }) {
   useEffect(() => { resolveDraft(); }, [resolveDraft]);
 
   if (state.status === "loading") {
-    return <main className="grid min-h-svh place-items-center bg-surface-subtle px-6 text-center"><p className="text-sm text-muted-foreground" role="status">Preparing your invitation...</p></main>;
+    return <main className="editor-preparing"><MomentiaLoader inline message="Preparing your invitation" /></main>;
   }
 
   if (state.status === "error") {

@@ -1,3 +1,5 @@
+"use client";
+
 import Container from "@/components/ui/Container";
 import SectionReveal from "@/components/home/SectionReveal";
 import { Eye, Globe2, LayoutTemplate, PenLine, Share2 } from "lucide-react";

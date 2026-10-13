@@ -3,7 +3,6 @@ import Footer from "@/components/home/Footer";
 import MarketplaceBrowser from "@/components/invitations/MarketplaceBrowser";
 import Container from "@/components/ui/Container";
 import { activeTemplates, eventCategories, invitationStyles } from "@/invitation-templates/catalog";
-import { listTemplateMetadata } from "@/lib/server/templateMetadata";
 
 export const metadata = {
   title: "Invitations | Momentia",
@@ -11,12 +10,7 @@ export const metadata = {
 };
 
 export default async function InvitationsPage() {
-  let marketplaceTemplates = [];
-  try {
-    const published = await listTemplateMetadata({ publicOnly: true });
-    marketplaceTemplates = published.map((item) => ({ ...item, id: item.templateId, slug: item.templateId, thumbnail: item.thumbnail?.url || item.thumbnail || null, style: item.tags?.[0] || item.styleTags?.[0] || "", price: item.price === 0 ? "Free" : `From Rs. ${item.price}`, previewAlt: `${item.name || item.templateId} invitation preview`, features: item.styleTags || item.tags || [] }));
-  } catch {}
-  if (!marketplaceTemplates.length) marketplaceTemplates = activeTemplates;
+  const marketplaceTemplates = activeTemplates;
   const styles = [...new Set(marketplaceTemplates.flatMap((item) => item.tags || [item.style]).filter(Boolean))];
   return (
     <>

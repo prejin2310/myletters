@@ -6,7 +6,8 @@ export function getUserFacingError(error, action = "general") {
   if (code === "auth/code-expired" || code === "auth/session-expired") return "This verification code has expired. Request a new code.";
   if (code === "auth/too-many-requests" || code === "auth/quota-exceeded") return "Too many attempts. Please wait a while and try again.";
   if (code === "auth/captcha-check-failed") return "We couldn't verify this request. Please try again.";
-  if (code === "auth/operation-not-allowed") return "Phone sign-in is not enabled for this Firebase project yet.";
+  if (code === "auth/operation-not-allowed") return "Phone sign-in is temporarily unavailable. Please continue with Google while we restore it.";
+  if (code === "auth/billing-not-enabled") return "Phone sign-in is temporarily unavailable. Please continue with Google while we restore it.";
   if (code === "auth/unauthorized-domain") return "This site isn't authorised for phone sign-in yet. Please contact us or try the main site.";
   if (code === "auth/app-not-authorized") return "This app isn't authorised for phone sign-in yet. Please contact us.";
   if (code === "auth/popup-closed-by-user") return "Sign-in was cancelled. You can try again.";

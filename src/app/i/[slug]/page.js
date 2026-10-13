@@ -9,6 +9,8 @@ export const metadata = { robots: { index: false, follow: false } };
 async function withGuestMedia(value, slug) {
   if (Array.isArray(value)) return Promise.all(value.map((item) => withGuestMedia(item, slug)));
   if (!value || typeof value !== "object") return value;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value.toDate === "function") return value.toDate().toISOString();
   const next = Object.fromEntries(await Promise.all(Object.entries(value).map(async ([key, item]) => [key, await withGuestMedia(item, slug)])));
   if (next.path && next.mimeType === "image/webp") {
     const { data } = await getSupabaseServerClient().storage.from(getInvitationMediaBucket()).createSignedUrl(next.path, 900);
@@ -25,7 +27,7 @@ export default async function GuestInvitationPage({ params }) {
   const { slug } = await params;
   const snapshot = await getFirebaseAdminFirestore().doc(`publicInvitations/${slug}`).get();
   if (!snapshot.exists) notFound();
-  const publicInvitation = snapshot.data();
-  const invitation = { ...publicInvitation, content: await withGuestMedia(publicInvitation.content, slug), theme: publicInvitation.theme || {} };
+  const publicInvitation = await withGuestMedia(snapshot.data(), slug);
+  const invitation = { ...publicInvitation, theme: publicInvitation.theme || {} };
   return <TemplateRenderer templateId={invitation.templateId} invitation={{ ...invitation, ...invitation.content, theme: invitation.theme }} mode="guest" />;
 }

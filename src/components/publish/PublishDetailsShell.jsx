@@ -1,66 +1,42 @@
 "use client";
-/* global fetch, window */
 
-import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { getInvitationDraft } from "@/lib/services/invitationService";
-import { getInvitationDisplayTitle } from "@/invitation-templates/registry";
-import { getTemplateById } from "@/invitation-templates/catalog";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Check, Copy, ExternalLink, LoaderCircle, Share2 } from "lucide-react";
+import { useParams, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useToast } from "@/components/ui/ToastProvider";
+import { listUserInvitations } from "@/lib/services/invitationService";
+import { getTemplateById } from "@/invitation-templates/catalog";
 
 export default function PublishDetailsShell() {
-  const { id } = useParams();
-  const { user } = useAuth();
-  const toast = useToast();
-  const [state, setState] = useState({ status: "loading" });
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState(null);
+  const { user, authReady } = useAuth();
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const [state, setState] = useState({ status: "loading", invitation: null });
+  const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState("");
+  const invitationId = Array.isArray(params?.id) ? params.id[0] : params?.id;
+  const publishedSlug = searchParams.get("published");
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    try {
-      const draft = await getInvitationDraft({ user, invitationId: id });
-      setState(draft ? { status: "ready", draft } : { status: "error", error: "That invitation is unavailable." });
-    } catch {
-      setState({ status: "error", error: "We couldn't load the publishing details. Please try again." });
-    }
-  }, [id, user]);
+  useEffect(() => {
+    if (!authReady || !user || !invitationId) return;
+    listUserInvitations({ user }).then((invitations) => {
+      const invitation = invitations.find((item) => item.id === invitationId);
+      setState({ status: invitation ? "ready" : "missing", invitation });
+    }).catch(() => setState({ status: "error", invitation: null }));
+  }, [authReady, invitationId, user]);
+  useEffect(() => { setOrigin(globalThis.location.origin); }, []);
 
-  useEffect(() => { load(); }, [load]);
+  if (state.status === "loading") return <main className="publish-details"><LoaderCircle className="animate-spin" size={24} /><p>Preparing your invitation</p></main>;
+  if (state.status !== "ready") return <main className="publish-details"><h1>Invitation unavailable</h1><p>We could not find this invitation in your account.</p><Link href="/my-invitations">Back to my invitations</Link></main>;
 
-  async function pay() {
-    setBusy(true);
-    try {
-      const response = await fetch("/api/payments/cashfree/create-order", {
-        method: "POST",
-        headers: { "content-type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
-        body: JSON.stringify({ invitationId: id })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      if (data.free || data.alreadyPublished) {
-        setResult({ slug: data.slug || data.publicationId });
-        return;
-      }
-      if (!window.Cashfree) throw new Error("Checkout is still loading. Please try again.");
-      const cashfree = window.Cashfree({ mode: data.cashfreeEnvironment === "production" ? "production" : "sandbox" });
-      await cashfree.checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: "_self" });
-    } catch (error) {
-      toast.error(error.message === "A phone number is required before payment." ? "Add a phone number in Account before paying." : "We couldn't start the payment. Please try again.", "Payment unavailable");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (state.status === "loading") return <main className="grid min-h-svh place-items-center" role="status">Preparing publishing details...</main>;
-  if (state.status === "error") return <main className="grid min-h-svh place-items-center" role="alert">{state.error}</main>;
-
-  const { draft } = state;
-  const template = getTemplateById(draft.templateId);
-  const title = getInvitationDisplayTitle(draft.templateId, draft.content);
-  if (result?.slug) return <main className="grid min-h-svh place-items-center bg-surface-subtle px-5"><section className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-xl"><h1 className="font-display text-4xl font-semibold">Your invitation is live 🎉</h1><p className="mt-4 break-all text-sm text-primary">{window.location.origin}/i/{result.slug}</p><a href={`/i/${result.slug}`} className="mt-6 inline-flex rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white">View invitation</a></section></main>;
-
-  return <main className="min-h-svh bg-surface-subtle px-5 py-24"><div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-xl sm:p-10"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-rose">Publish review</p><h1 className="mt-2 font-display text-4xl font-semibold">Publish your invitation</h1><p className="mt-3 text-sm text-muted-foreground">Payment is verified server-side before a guest link is created.</p><dl className="mt-8 grid gap-4 border-y border-border py-6 text-sm sm:grid-cols-[10rem_1fr]"><dt className="font-semibold text-muted-foreground">Template</dt><dd>{template?.name || draft.templateId}</dd><dt className="font-semibold text-muted-foreground">Invitation</dt><dd>{title}</dd><dt className="font-semibold text-muted-foreground">Price</dt><dd>{template?.price || "Secure checkout"}</dd></dl><button onClick={() => setDialogOpen(true)} className="mt-6 min-h-12 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white">Pay &amp; Publish</button></div>{dialogOpen ? <div className="fixed inset-0 z-50 grid place-items-center bg-primary-deep/35 px-5"><section role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl bg-white p-6"><h2 className="font-display text-3xl font-semibold">Pay &amp; publish?</h2><p className="mt-3 text-sm text-muted-foreground">Cashfree secure sandbox checkout will open next.</p><div className="mt-6 flex justify-end gap-2"><button onClick={() => setDialogOpen(false)} className="px-4 py-3 text-sm font-bold">Cancel</button><button onClick={pay} disabled={busy} className="rounded-lg bg-primary px-4 py-3 text-sm font-bold text-white">{busy ? "Starting..." : "Continue to payment"}</button></div></section></div> : null}</main>;
+  const { invitation } = state;
+  const template = getTemplateById(invitation.templateId);
+  const isPublished = invitation.status === "published" || Boolean(publishedSlug);
+  const publicSlug = publishedSlug || invitation.slug;
+  const publicPath = publicSlug ? `/i/${encodeURIComponent(publicSlug)}` : "";
+  const publicUrl = publicPath ? `${origin || "https://momentia.in"}${publicPath}` : "";
+  async function copyLink() { if (!publicUrl) return; try { await globalThis.navigator.clipboard.writeText(publicUrl); setCopied(true); globalThis.setTimeout(() => setCopied(false), 2200); } catch { setCopied(false); } }
+  if (isPublished) return <main className="publish-details publish-success-page"><section><div className="publish-confetti" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <i key={index} />)}</div><p>PUBLISHED</p><span className="publish-success-tick"><Check size={22} /></span><h1>Your invitation is live.</h1><strong>{template?.name || "Your invitation"}</strong><div className="publish-success-message"><Check size={17} /> Your shareable link is ready for your guests.</div><div className="publish-link-row"><span>{publicUrl || "Link unavailable"}</span><button type="button" onClick={copyLink} disabled={!publicUrl}><Copy size={15} />{copied ? "Copied" : "Copy link"}</button></div><div className="publish-success-actions">{publicPath ? <a href={publicPath} target="_blank" rel="noreferrer">Open invitation <ExternalLink size={15} /></a> : null}<Link href="/my-invitations">Manage invitations</Link></div><aside className="publish-next-steps"><p>NEXT STEPS</p><div><span><Share2 size={16} /></span><section><strong>Share when you are ready</strong><small>Copy the link and send it to your guests on WhatsApp, email, or anywhere you like.</small></section></div><div><span>02</span><section><strong>Manage it from My Invitations</strong><small>Return anytime to view, share, or manage your published invitation.</small></section></div></aside></section></main>;
+  return <main className="publish-details"><section><p>READY TO PUBLISH</p><h1>Ready to share your story?</h1><span>{template?.name || "Your invitation"}</span><p className="publish-copy">Take one final look, then publish your invitation when it feels perfect.</p><Link href={`/payment/demo?invitationId=${encodeURIComponent(invitation.id)}`}>Continue to publish</Link></section></main>;
 }

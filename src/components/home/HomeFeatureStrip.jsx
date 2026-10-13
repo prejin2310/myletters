@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Baby, CakeSlice, ChevronRight, Cross, Gem, Home, Sparkles, UsersRound } from "lucide-react";
 import Container from "@/components/ui/Container";

@@ -10,6 +10,7 @@ export default function TemplateRenderer({ templateId, invitation, mode = "guest
 
   const v = invitation.editorV4 || {};
   const data = { ...invitation, music: { enabled: false } };
+  if (v.photoMode === 'separate') data.couplePhoto = v.bridePhoto || v.groomPhoto || null;
   if (v.symbol !== undefined) data.opening = { ...data.opening, logo: null, symbol: { type: "none" }, blessing: { type: 'none' } };
   if (v.nameOrder === 'bride-first') {
     const couple = invitation.couple || {}, note = invitation.invitation || {};
